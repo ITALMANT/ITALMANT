@@ -1,0 +1,2306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ITALMANT V1.0 — Técnico</title>
+<style>
+  :root{
+    --bg:#F4F6F5; --panel:#FFFFFF; --panel2:#EDF1EE;
+    --line:#D6DDD9; --text:#1F2A24; --text-dim:#66756D;
+    --amber:#1F7A4D; --amber-dim:#DCEEE3;
+    --green:#1F7A4D; --green-dim:#DCEEE3;
+    --red:#B3261E; --red-dim:#F7D9D6;
+    --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; -webkit-tap-highlight-color:transparent;}
+  .app{max-width:480px; margin:0 auto; min-height:100vh; padding-bottom:40px;}
+  header{padding:18px 16px 14px; border-bottom:1px solid var(--line);}
+  header h1{font-size:15px; font-weight:600; letter-spacing:0.02em; margin:0 0 2px;}
+  header p{margin:0; font-size:12px; color:var(--text-dim);}
+  header.marca{padding:16px 16px 10px; border-bottom:4px solid #7BBA44; background:#FFFFFF;}
+  header.marca .marca-fila{display:flex; align-items:center; justify-content:space-between; gap:12px;}
+  header.marca h1{white-space:nowrap; font-family:Calibri,Carlito,'Segoe UI',Arial,sans-serif; font-size:25px; font-weight:800; letter-spacing:0.04em; color:#3E464F; margin:0; line-height:1.05;}
+  header.marca .marca-sub{font-family:Calibri,Carlito,'Segoe UI',Arial,sans-serif; font-size:12px; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; color:#5E9431; white-space:nowrap; margin:3px 0 0;}
+  header.marca .marca-fila img{display:block; height:44px; width:auto; flex:none;}
+  html,body{max-width:100%; overflow-x:hidden;}
+  header.marca .marca-fila>div{min-width:0;}
+  @media (max-width:340px){ .seg{flex-wrap:wrap;} .seg button{flex:1 1 30%; padding-left:4px; padding-right:4px;} }
+  @media (max-width:400px){
+    header.marca h1{font-size:21px;}
+    header.marca .marca-sub{white-space:normal; font-size:10.5px; line-height:1.15;}
+    header.marca .marca-fila{gap:8px;}
+    header.marca .marca-fila img{height:34px; max-width:40%; object-fit:contain;}
+  }
+  header.marca .marca-datos{margin-top:10px; padding-top:8px; border-top:1px solid var(--line);}
+  header.marca p{color:var(--text-dim);}
+  section{padding:16px;}
+
+  label{display:block; font-size:11px; color:var(--text-dim); margin:14px 0 5px; text-transform:uppercase; letter-spacing:0.04em;}
+  select, input[type=text], input[type=time], input[type=password], textarea{
+    width:100%; background:var(--panel); border:1px solid var(--line); color:var(--text);
+    padding:10px; border-radius:6px; font-size:14px; font-family:inherit;
+  }
+  textarea{resize:vertical; min-height:44px;}
+  .row2{display:flex; gap:8px;}
+  .row2 > *{flex:1;}
+
+  .seg{display:flex; gap:6px; margin-top:14px;}
+  .seg button{flex:1; padding:11px 0; border-radius:6px; border:1px solid var(--line); background:var(--panel); color:var(--text-dim); font-size:13px; font-weight:600;}
+  .seg button.on{background:var(--amber); border-color:var(--amber); color:#FFFFFF;}
+  .seg.small button{padding:8px 0; font-size:11.5px;}
+
+  .duration{display:flex; gap:8px; margin-top:14px;}
+  .duration .box{flex:1; background:var(--panel2); border-radius:6px; text-align:center; padding:9px 4px;}
+  .duration .box .l{font-size:10px; color:var(--text-dim);}
+  .duration .box .v{font-family:var(--mono); font-size:15px; margin-top:2px;}
+  .duration .box.dur .v{color:var(--amber);}
+
+  .photos{display:flex; gap:8px; margin-top:14px;}
+  .photobox{flex:1; aspect-ratio:1; border:1.5px dashed var(--line); border-radius:8px; display:flex; align-items:center; justify-content:center; color:var(--text-dim); font-size:22px; overflow:hidden; position:relative;}
+  .photobox img{width:100%; height:100%; object-fit:cover;}
+  .photobox input{position:absolute; inset:0; opacity:0; cursor:pointer;}
+
+  .save{width:100%; margin-top:18px; background:var(--amber); color:#FFFFFF; border:none; padding:13px; border-radius:8px; font-size:14px; font-weight:700;}
+  .save:active{transform:scale(0.98);}
+  .status{text-align:center; font-size:11.5px; color:var(--text-dim); margin-top:10px;}
+  .toast{position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--green); color:#FFFFFF; padding:10px 18px; border-radius:20px; font-size:13px; font-weight:600; opacity:0; transition:opacity .25s; pointer-events:none; box-shadow:0 4px 14px rgba(0,0,0,0.18);}
+  .toast.show{opacity:1;}
+  .res-fondo{position:fixed; inset:0; background:rgba(0,0,0,.55); display:none; align-items:center; justify-content:center; z-index:9999; padding:18px;}
+  .res-fondo.show{display:flex;}
+  .res-caja{width:100%; max-width:400px; border-radius:18px; padding:26px 22px 20px; text-align:center; color:#fff; box-shadow:0 12px 40px rgba(0,0,0,.4);}
+  .res-caja.ok{background:#1F7A4D;}
+  .res-caja.mal{background:#C62828;}
+  .res-icono{font-size:64px; line-height:1; margin-bottom:8px;}
+  .res-titulo{font-size:24px; font-weight:800; margin-bottom:10px; line-height:1.2;}
+  .res-texto{font-size:16px; line-height:1.4; margin-bottom:18px; white-space:pre-line;}
+  .res-btns{display:flex; gap:10px; flex-direction:column;}
+  .res-btns button{border:none; border-radius:12px; padding:14px; font-size:17px; font-weight:800; background:#fff; cursor:pointer;}
+  .res-caja.ok .res-btns button{color:#1F7A4D;}
+  .res-caja.mal .res-btns button{color:#C62828;}
+  .res-btns button.sec{background:rgba(255,255,255,.18); color:#fff !important; border:2px solid #fff;}
+
+  .err{color:var(--red); font-size:12px; margin-top:6px;}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px;}
+
+  .timepickers{display:flex; gap:10px; margin-top:14px;}
+  .timepicker{flex:1; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 8px; text-align:center;}
+  .tp-label{font-size:11px; color:var(--text-dim); text-transform:uppercase; letter-spacing:.04em; margin-bottom:8px;}
+  .tp-controls{display:flex; align-items:center; justify-content:center; gap:4px;}
+  .tp-unit{display:flex; flex-direction:column; align-items:center; gap:4px;}
+  .tp-val{font-family:var(--mono); font-size:22px; font-weight:600; min-width:34px;}
+  .tp-step{width:36px; height:32px; border-radius:6px; border:1px solid var(--line); background:var(--panel2); color:var(--text); font-size:16px; line-height:1; padding:0;}
+  .tp-step:active{background:var(--amber); color:#FFFFFF;}
+  .tp-colon{font-family:var(--mono); font-size:20px; color:var(--text-dim); padding:0 2px;}
+  .tp-now{margin-top:8px; width:100%; background:var(--panel2); border:1px solid var(--line); color:var(--text-dim); font-size:11.5px; padding:7px 0; border-radius:6px; font-weight:600;}
+  .tp-now:active{background:var(--green-dim); color:var(--green);}
+
+  .durpicker{flex:1; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 8px; text-align:center;}
+  .dur-val{font-family:var(--mono); font-size:28px; font-weight:600; margin-bottom:2px; display:flex; align-items:baseline; justify-content:center; gap:6px;}
+  .dur-val .dv{width:80px; background:var(--panel2); border:1px solid var(--line); border-radius:6px; color:var(--amber); font-family:var(--mono); font-size:24px; font-weight:600; text-align:center; padding:8px 0;}
+  .dur-val .dv:focus{outline:none; border-color:var(--amber);}
+  .dur-val .du{font-size:12px; color:var(--text-dim); font-weight:400;}
+
+  .chips{display:flex; flex-wrap:wrap; gap:6px;}
+  .chip{padding:8px 12px; border-radius:20px; border:1px solid var(--line); background:var(--panel2); color:var(--text); font-size:12px;}
+  .chip.on{background:var(--amber); border-color:var(--amber); color:#FFFFFF; font-weight:600;}
+
+  .combo{position:relative;}
+  .combo input[type=text]{width:100%; background:var(--panel); border:1px solid var(--line); color:var(--text); padding:10px; border-radius:6px; font-size:14px;}
+  .combo input[type=text]:focus{outline:none; border-color:var(--amber);}
+  .combo-list{display:none; position:absolute; top:calc(100% + 4px); left:0; right:0; max-height:220px; overflow-y:auto; background:var(--panel2); border:1px solid var(--line); border-radius:8px; z-index:20; box-shadow:0 8px 20px rgba(0,0,0,.35);}
+  .combo-list.open{display:block;}
+  .combo-item{padding:10px 12px; font-size:13.5px; border-bottom:1px solid var(--line); cursor:pointer;}
+  .combo-item:last-child{border-bottom:none;}
+  .combo-item:active, .combo-item.hl{background:var(--amber); color:#FFFFFF;}
+  .combo-empty{padding:12px; font-size:12.5px; color:var(--text-dim); text-align:center;}
+
+  .tarea-item{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:13px; margin-bottom:10px;}
+  .tarea-item .t-top{font-size:13.5px; font-weight:600; margin-bottom:4px;}
+  .tarea-item .t-meta{font-size:12px; color:var(--text-dim); margin-bottom:10px; line-height:1.5;}
+  .tarea-item button{width:100%; background:var(--amber); color:#FFFFFF; border:none; padding:9px; border-radius:6px; font-size:12.5px; font-weight:700;}
+
+  .comp-card{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px;}
+  .comp-title{font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--text-dim); margin-bottom:8px;}
+  .comp-nums{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px;}
+  .comp-nums .big{font-family:var(--mono); font-size:22px; font-weight:700; color:var(--amber);}
+  .comp-nums .of{font-size:12px; color:var(--text-dim);}
+  .comp-track{background:var(--panel2); border-radius:5px; height:12px; overflow:hidden;}
+  .comp-fill{height:100%; background:var(--amber); border-radius:5px;}
+  .comp-fill.over{background:var(--red);}
+  .turno-card{background:var(--panel); border:2px solid var(--green); border-radius:12px; padding:14px; margin:12px 0;}
+  .turno-card h2{margin:0 0 4px; font-size:17px; color:var(--green);}
+  .turno-bar{display:flex; justify-content:space-between; align-items:center; gap:10px; background:var(--green-dim); border:1px solid var(--green); border-radius:10px; padding:10px 12px; margin:12px 0;}
+  .turno-bar b{color:var(--green);}
+  .turno-bar small{display:block; color:var(--text-dim); font-size:12px; margin-top:2px;}
+  .btn-fin{background:#fff; color:var(--red); border:2px solid var(--red); border-radius:10px; padding:10px 12px; font-size:14px; font-weight:800; white-space:nowrap;}
+  .res-caja.blanco{background:#fff; color:#1F2A24; text-align:left; max-height:90vh; overflow-y:auto; max-width:440px;}
+  .res-caja.blanco .res-titulo{color:var(--green); font-size:21px; text-align:center;}
+  .res-caja.blanco .res-btns button{background:var(--green); color:#fff;}
+  .res-caja.blanco .res-btns button.sec{background:#fff; color:var(--green) !important; border:2px solid var(--green);}
+  .res-caja.blanco .res-btns button.peligro{background:var(--red); color:#fff;}
+  .rs-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:10px 0;}
+  .rs-grid div{background:var(--panel2); border-radius:8px; padding:8px 10px; font-size:12px; color:var(--text-dim);}
+  .rs-grid b{display:block; font-size:17px; color:#1F2A24; font-family:var(--mono);}
+  .rs-lista{width:100%; font-size:12.5px; border-collapse:collapse; margin-top:6px;}
+  .rs-lista td{padding:4px 2px; border-bottom:1px solid var(--line); vertical-align:top;}
+  .dur-eq{font-size:12px; margin-top:6px; min-height:16px; font-weight:600;}
+  .comp-note{font-size:11.5px; color:var(--text-dim); margin-top:8px;}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="marca">
+    <div class="marca-fila">
+      <div><h1>ITALMANT V1.0</h1><div class="marca-sub">Reporte de campo · Mantenimiento</div></div>
+      <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAjAAAACtCAMAAACZSLXpAAAAwFBMVEXj496VxWGUl59ncHm6u71mbXh5uUV7ukOGv1DAvMTO4auVmKC/36jAvMTW58F4f4e5ucS01Y+RxFysz4JZZnOjzHUAAABcZnB6ukRbZXH8/vuDh5CnqrCnqa/Y2NiBho3T0tbn5udlbXe9vcNudX93fYVcZXFudn+UmJ7Mys+0tLqmqbDF3KeTlp29vcLF3KejzHWeoae415TNzc+Owlmky3Z7uUSw04nH3qeCh47l7tZvd4DV5r3R47fm7NXu9tnUlXVUAAAAQHRSTlMcsGWYGOIqsdVFFYUMPEKZGFPSiyhvAP7+1AWQUmwSrisO0TKzsLrFci9OMFCHRGuUcnEOx6vTiCV4K8M5SxYPAKw3PQAAD7ZJREFUeNrtXddi2zoSpWV7bcdJbtslLwBW9S5Z7v3//2qpwoqZIeVQNqXMeQtFgygH04EYJoOxBQyeAgYThsGEYTBhGEwYBhOGwWDCMJgwDCYMgwnDYMIwmDAMBhOGwYRhMGEYTBgGE4bBhGEwmDAMJgyDCcNgwjCYMAwGE4bBhGEwYRhMGAYThsGEYTCYMAwmDIMJw2DCMJgwDCYMg8GEYTBhGEwYBhOGwYRhMGEYDCYMgwnDYMIwmDAMJgwjgvz+/fu3b98eHv6TxsND+Cz8gQnDeDeM8Xh2P7+9vbn7txh3d3/f3s7vZ+OfT2+SCfPbyJEn43VJkjIUoXB+O1+MnwzJhDlgrjyMz36VJxqOZi9MmMOTKj9n89ubf3eFm9tQ2EgmzAEwJVQ/v659ytJmvng1mDD7rIHmH1r4u7Oz+Ww2Ho8f0gjN49lsflak0+7+cpkwe6iCXhfbaKC7o6X3M3t9enorMW3y/enp53i2mCPO1fn92GDC7AveQh10U5omoY9s/JqL/PYUOuY6Oe/uZ/vmQP2OhHlfnJWUKWeziufn21j79N1MMmFqjPG8lHF7tgiFys4UYY41R2PJhPl0BIvb21ty5o2XxVGJiMn97Of77qPH4/uMgrp/lUyYz7Vgz9empEQc59l9oWQJbZWnt0+d/HHakDp6fWfCfB4i2THXyfJyXyRYjuYz4+2LiP4yS3p3s3hiwnzSOOJJ35IsN6F3+9Xa4D2lK88XL5IJ8wm2LESY9yLJcjauzwj+SvymNybMp2mkmDDvrwWBlqPFS70GH/b4PNKr9ZUyB0IYmaiY1ajuz2mTpaY+SahBI5Yv3pgwVcGz1nCSR28xGUKjd0FHbmf1dkaMOWq+M2E+BrEhjJ08eklJj3M6dFv/eIdcRD6TZMJUgQ1frClk89Jmy9NeDFC+3m6EzBsT5tfhRoTxk2ezEknEv/ZpkO8bW+Z/8pAJc7VZydZOuzyICJOay3mxbNmzrHBo/67jMuMDJkxkjQY77bKz+Uo79YyyW87/ednPukg5XgULbmqVmqyUML3NUu62y5e6k2QSsuXB3Pt45I08UMJsVrL5OV51CwrD5Gv19z3OJGd/r/ylt0MkzGizkt5uu9zU5dhPuATyIE4DycXK/q2Li23swLiYfIpX3TMpr/ruwTwcrIf3cnCE6eoBtRSC4bSSr1wDcuw1R5f5y94Kl4HziEV/ayFkKiRMELm7A02q+kMvDM8OK/nMFLB50zbM3T/7arcErat2ODAF/lYXylQ4uX5EmPyRm5bQAm0VKL6MHEviMON9FS1mnxTQprE0ZY4OiTDR1te8aoUQ6WOYWAD95Lq84XYc7C1f4hTZNWb93tehXtyoPs7by//wvH4uqvWqc/R7C08hvpt7jCjj0TWJ8zHLTXEwhFGYV12tty0+JTr4+fAB2wyqRD0cwnQ2I+4jW0dVE5bYtPZ8aIQZbgY2LDjVdDgqyUJG3CizdUrDrpR+NULDqtI12APCQFUHJcIzH1V8zqERJrLNjN+FMLFXHcA6pNTWcX3bcdQSjuMMfRc3YT4S1JGDVeNhw7pcDz88UWriDEv4We503UnHHpRUEGHrl8s/mAa/mLmV7mDVUXXlTIu9TveHvenohVs7wkS6InGGumKFiDAixjE8OkdFaaIETa/vgtHBDP3cTcNZPXW8friJnAarqFiEfnrl5FCJ5Cf1g2RBK/1uWGRxpXHAWX+3G7fupf6inS8WkqL0NAXDTnZy1BDvqvT7mekUaiprRRgnb1y4FgbIX3KPsbd9UI5J6OkEEkZr5TUSuWaThTPauZ8I+0hrJgwjGLDW3IQXrnu59x9PYFVeOE0N4J02GrUB5vO4VoRReVPFR2dCy07K1gR9ORtw0eVY2sNwoKTTskNBR293wxhp63KtgYl4sJu9FmiNrNY7UPr7TQMsIKR7IacdZDJBufGjDbw6rRVhnvNb30ZnIm/+tpoWAROK8/bBmOEA4tbUlI1TqOGVLnHBb7chW0MqrIt9KL6gYDIuGRMAkllH2kzze+hrTb0iVoLkEvVSSVqcFxcaWfO3ld0M4tnzvESlW50ScV7wabQSvkT25lLzTOMVFUVaKU1r4S07mfx7AKpC7MOWCHTJTE1TMMnPkCAF4h9pI9DzeqI6h93YXfXUY3eJxJjrRhCZj7Yyc2Endiy4dHCcF3warcR1lNVTJzkjJPm4aMil1S0wUmf72T7JGxUK2DpOnE7sLkflKljGquw0dRMkAiFtj6j1rnDbmNYOZz7/svnno9BTNl9LmD5in0iLTj0OEm3RnLSk/ndOiTgvmMWKxM7GSFCbtgM7/mIjaGY9l5TFcZX3UGL5opJeyj4QS4hsp+FGJ3qR+ElRpmMimdtjam7DEabMEB9rLjYem37aE7TrRRiB2CewlRp/Phm0uAIdn6ylNgDFzogSRmK10soAmhZK40YDWdKYLzkLd6J/OurjH5k9nlM/skzRhmY69SVo6+f+LHq/KWscuEPDc4p0VRO52kaIlm1wCsZ5HfAp7lC2cS8s/k3Am7yNhCsF0HP9fdfCisyIEpBEvozQYGkbGrht1pgwcdevkYi3TQX7wg2NbbnsXoQ3Iph8CNJ8CUCnCjp154DO2Q/QI05vFLj1YxfmhbavOqgcDk4Jr1gBozCsXR4PMyrOtVqYqpJEvs061YOQCtyiCppvA1yFAeb1ZkMfNsZ8yOAVLppy1bcI8OHYvtE+i9k2KU70IcF+qvfMtyqtP9oRYRyseorofYuKKHmgmgEzdLB0S6SXMHHCKDSHCukp1yzxehIx6eEpfbtsCUj8gS4ZLk1tlv0gDFY9NcK3TlxAoxkGack0Kvafh+AMOXiYIjEletIs1jFURQ/wbTjyRvsGePVUHwjdQHWxTnFtda0IEy3+pQmHBBRxqL7nEkZ0ieopB/xGvPd0Z+Hawu1C6MMNdAVkT9MXJ0nSiNgHfsnqKdlE3Py8paZ0wvTrTBiBbBGBl68oaif4oFSHz1YqcPU9PDE0QL3bhExCH4RHWGEnuirsmeUJ42DhQrtIXAhtSmLK76S0xqjYq24hwt/G/aorStR64Pr0S6QLBO4s+EQCwNWXu4Ft/ySpkWro2KJKvJD1nyC0CCxCpWeDLkDUoCNrSxgfIbWPRtoDiwwvOSCb4OopAZkwLhq8SLl0A1xRelpPs7k7d5iq3jkNgP3tUmWJiEZHezot8jYE5Ew0bVlTwlwgE4FLVJvWtKCagatAJSiMqAizQ/ym1wzbWlf+tI8Fln53qaIftFcC0WLKIqIS6FhSWau2W0/COIi/c4WFZxITY0Aa0YPis5U+qF+OiQizIrja1xRKpC56ywz1s9ArqJoXErCPQI30CGuYa4xkbcJ+xgmTzpI3+34dCaMQU8XDVLBboJx/tXpKEq5tvAwGUYs90Ap9MKgA9OYDykSdwILnasvMbWrmBV4Po4L6EQY5jhgHsRRq9DhksYRVwn+Onl6AhHTxZRPUkrpgTgoobRnB5qtFnqzIjfoY2W9ucQyuCwqnXK1Xq3aEwY4jop6QQ4+FTgzYxemCAaH8JWVlaH8XUGxRLWzrPJO+wRT+6AB53yt2T/Ov2Okiw9NWzQgTIPplgBr5kczsSvKizAldBZqRYhIyRZ6JlES/lM2brbkNi/k9T106S4BnRgR1qxKcUU0+ESC9uTQLb0DQtmRgO6ms/MSvFWGwyDbuJNEnpCegT4xIBlIYqbIXhqDKwd6qWOCarC1QcF7IxtJFduGpvQl56uu41EmILyAMNqkOqhgoTZ/Ew7PpRH+L6qkeERW8JOZYj8RuRxifdP46cPD5CuNFMWF6pN8tL5pWxZklo1InCaue0goPDdKam8IZWtAdQs7OUk6Sh8+xqyuH7Qhjk06SnkggXYa4tUnhJdfYwZigV7GIMXbqJLWxyabN/7ZFukN2cf732iohRQgBIfSYpLNVQEqQFiosJsT2Nw/0C92ollVttYOxq5tQER81tzMEXYdnf7R6ikrxS6KoAlghf6sdqqhibh+5yBgNSflEVzOHqlRxj6waEcZAxhWgtHCJUST1Abk8UAdSJbD/bG8V/NdtyBGZjTSLj/PZVFmigqdJ4cULboG+cUvkha/rQ5gRMmIfneuYMP+lCsOtEvE2mBr9EokBh9CtJQyPLSLUdLE6dfeUIFMDfatAApW6O+8LCNNHRkzEnfDjmzZ2StYFJfcVeUDSNre7MKQH6IxOYT6nnOREEyjTD9YMJeXhwzJCz60PYbAlsHHCPCMhvfXRMEXJkglIDQUaVXKLi4+wSI9jlb+SxiEzZG34y4Tz3CJy34lC6phlSpXqY8OgYXjCx5yCha/B+vCX4wOzBNdoSZB4LhFSt4mi6hYoAuJhdFzognOoN6BLdYIYVhTL4gN0p7nSlhP4aL9EK2qc+hAGq21IVSsaeGwuWR13cwNOX0KEgW+4giu3pkTwnzJhkEpJpZ1Vju7sWV5S5JcN2zUQYtjIwcbc6caOn7oeRSGXh7Q7dgC2fRrUhzATbAmSG2LEUizIUQCd59skfE9Sp7MvAMLYoGidkmltm7BrbYJM1yZ6589xLOBGDa0hugK3i1jiP3K3jJwEiA8Q0TVzEL+lCXsVm+d+16q6ItzYzX9gBCR6RXbjyfSFJ6KX3F/RdOOJB02JZgnppoiN3iRCeh6i7vtWtrOZuz4uy6RC0vrKJqZpVZ+VoZuRTjv3PKUyV308tyAXQHjLOwInnYILb76KME3UqlLEZVLI5SkTN5l4r/jkE+x4dPD4vCxRKKMbE1PiyqMeWZFdJpiYn6asgDPaRPGWhJeCvvHoqwmDR7Za1EwE+DVdEGG8D5wYIBxfQYxEFY8EviLL+0g9r964W0CoWBwNiJBEyUv7voAw18Qs9amt02pjl5lBhBFkJgmMPDcJl04RAUgoxT3A7gzrtPTeKMo3AOI5F038kralVLwS5W63g29I61R5dqACwpxQftsgszskerBnPbDARAkTkCcGOqWD/zZ++iQs0V7fdwoHXHLXmK462B8AN6jCjcdyAqp+y96dCDn8eQU+gYvoBpMcsXuT1p79R+fuY7Q92pBj0ogC/o+uWXuMUuvadUZVNn0S3zPWRQyOUeLyqBEhM9xG/KJ4bNX6f5VF5zm83tsZYbmMUfijfWLuCU6WY7FHo+oPFcp1y4UTaY9Kzrj9p1nz/4aYcfhgwjCYMAwmDIMJw2DCMJgwDAYThsGEYTBhGEwYBhOGwYRhMJgwDCYMgwnDYMIwmDAMJgyDwYRhMGEYTBgGE4bBhGEwmDAMJgyDCcNgwjCYMAwmDIPBhGEwYRhMGAYThsGEYTBhGAwmDIMJw2DCMJgwDCYMgwnDYDBhGEwYBhOGwYRhMGEYjDX+DzFZDSRh6ESPAAAAAElFTkSuQmCC" alt="Italimentos">
+    </div>
+    <div class="marca-datos">
+    <p>Sesión: <span id="nombreDisplay">—</span> · Técnico de planta <span id="cambiarNombre" style="text-decoration:underline; cursor:pointer;">(cambiar)</span></p>
+    <p style="margin-top:4px;">Turno: <span id="turnoDisplay">—</span> <span id="cambiarTurno" style="text-decoration:underline; cursor:pointer;">(cambiar)</span></p>
+    <p style="margin-top:4px;">Hoja: <span id="sheetsUrlDisplay">—</span> <span id="cambiarSheetsUrl" style="text-decoration:underline; cursor:pointer;">(configurar)</span></p>
+    <p style="margin-top:4px;"><span id="cambiarPin" style="text-decoration:underline; cursor:pointer;">Cambiar mi PIN</span> · <span id="cerrarSesion" style="text-decoration:underline; cursor:pointer;">Cerrar sesión</span></p>
+      </div>
+  </header>
+
+  <div id="estadoEnvio" style="display:none; margin:12px 16px 0; padding:10px 12px; border-radius:8px; font-size:12.5px; line-height:1.45;"></div>
+
+  <div id="onboarding" style="display:none; padding:16px 16px 0;">
+    <div class="card" style="background:var(--panel);">
+      <label style="margin-top:0;">¿Cuál es tu nombre?</label>
+      <select id="inputNombre">
+        <option value="" disabled selected>Selecciona tu nombre</option>
+        <option>Christian Farfan</option>
+        <option>Danilo Miranda</option>
+        <option>Fabian Garcia</option>
+        <option>Leonel Herrera</option>
+        <option>Marcelo Cañar</option>
+        <option>Paul Sangurima</option>
+        <option>Pedro Orellana</option>
+        <option>Santiago Vidal</option>
+        <option>William Mendoza</option>
+        <option>Xavier Carpio</option>
+      </select>
+      <input type="text" id="inputNombreOtro" placeholder="Escribe tu nombre completo" style="display:none; margin-top:8px;">
+      <label>Turno</label>
+      <select id="inputTurno">
+        <option value="" disabled selected>Selecciona tu turno</option>
+        <option value="Turno 1">Turno 1 (06:00–18:00, 1 h almuerzo)</option>
+        <option value="Turno 2">Turno 2 (18:00–06:00)</option>
+        <option value="Turno 3">Turno 3 (08:00–18:00, 2 h almuerzo)</option>
+      </select>
+      <div id="filaPin">
+        <label>PIN personal (4 dígitos)</label>
+        <input type="password" id="inputPin" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="••••">
+        <div class="hint" style="font-size:11px; color:var(--text-dim); margin-top:4px;">Tu jefe te entrega el PIN. Es personal: no lo compartas. Puedes cambiarlo después con "Cambiar mi PIN". La sesión dura hasta el fin de tu turno.</div>
+      </div>
+      <div id="avisoIngreso" style="display:none; font-size:12.5px; margin-top:10px; padding:8px 10px; border-radius:8px; background:#FFF4DC; color:#7A5200; font-weight:600;"></div>
+      <div id="errIngreso" style="color:var(--red); font-size:12.5px; margin-top:8px; font-weight:700;"></div>
+      <div id="filaSheetsUrl">
+        <label>URL de la hoja de Google Sheets (te la da tu planificador)</label>
+        <input type="text" id="inputSheetsUrl" placeholder="https://script.google.com/macros/s/.../exec">
+        <div class="hint" style="font-size:11px; color:var(--text-dim); margin-top:4px;">Si aún no la tienes, puedes dejarla en blanco — los reportes se guardan en el celular y se envían solos apenas la configures. Una vez guardada, no se puede cambiar desde aquí.</div>
+      </div>
+      <button class="save" id="btnGuardarNombre" style="margin-top:10px;">Guardar y continuar</button>
+    </div>
+  </div>
+
+  <div id="accesoProgramacion" style="display:none; padding:16px 16px 0;">
+    <button type="button" id="btnVerProgramacion" style="width:100%; background:var(--panel2); border:1px solid var(--line); color:var(--text); padding:12px; border-radius:8px; font-size:13.5px; font-weight:600;">📋 Ver mi programación de la semana</button>
+  </div>
+
+  <div id="panelProgramacion" style="display:none; padding:16px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <span style="font-size:13.5px; font-weight:600;">Mi programación</span>
+      <span id="cerrarProgramacion" style="text-decoration:underline; cursor:pointer; font-size:12px; color:var(--text-dim);">Cerrar</span>
+    </div>
+    <div id="listaMiProgramacion"></div>
+  </div>
+
+  <section id="formSection">
+    <div id="turnoSection"></div>
+    <div id="formCampos">
+    <label>Área</label>
+    <select id="area">
+      <option value="" disabled selected>Selecciona un área</option>
+      <option>PLANTA CARNES</option>
+      <option>PLANTA COCCION</option>
+      <option>PLANTA EMBUTIDOS</option>
+      <option>PLANTA EMPAQUES</option>
+      <option>CASA DE FUERZA</option>
+      <option>PLANTA CONDIMENTOS</option>
+      <option>PLANTA DE SALSAS</option>
+      <option>PLANTA LOGISTICA</option>
+      <option>PLANTA NUGGETS</option>
+      <option>PLANTA VICERAS</option>
+      <option>PLANTA PREPARADOS</option>
+      <option>MANTENIMIENTO</option>
+      <option>VARIOS PLANTA</option>
+    </select>
+    <div class="hint" id="hintVarios" style="display:none; margin-top:-8px;">Para equipos menores o trabajos propios de mantenimiento (taller, herramientas, instalaciones). Escribe el nombre del equipo o actividad a mano y solo registra el tiempo del trabajo.</div>
+
+    <div id="filaFamilia">
+      <label>Familia de equipo</label>
+      <select id="familia">
+        <option value="" disabled selected>Primero selecciona un área</option>
+      </select>
+    </div>
+
+    <label>Máquina / equipo</label>
+    <div class="combo" id="maquinaCombo">
+      <input type="text" id="maquinaBusqueda" placeholder="Escribe para buscar..." autocomplete="off">
+      <div class="combo-list" id="maquinaLista"></div>
+      <input type="hidden" id="maquina">
+    </div>
+    <input type="text" id="maquinaManual" placeholder="Escribe el nombre del equipo" style="display:none;">
+
+    <div class="seg" id="tipoSeg">
+      <button data-v="correctivo" class="on">Correctivo</button>
+      <button data-v="preventivo">Preventivo</button>
+      <button data-v="inspeccion">Inspección de rutina</button>
+      <button data-v="otro">Otro</button>
+      <button data-v="novedad">Novedad</button>
+    </div>
+
+    <div id="bloqueEquipo">
+      <label>¿Trabajaste con otros técnicos en este trabajo?</label>
+      <div class="seg small" id="rolSeg">
+        <button type="button" data-v="solo" class="on">Trabajé solo</button>
+        <button type="button" data-v="responsable">Somos varios: yo reporto la parada</button>
+        <button type="button" data-v="apoyo">Apoyé a otro: él reporta la parada</button>
+      </div>
+      <div id="equipoResp" style="display:none;">
+        <div class="hint" style="font-size:11px; color:var(--text-dim); margin:6px 0;">Tú eres el <b>responsable</b>: la parada de la máquina y la falla se reportan SOLO aquí. Marca quiénes te ayudaron; cada uno reporta únicamente su tiempo de apoyo.</div>
+        <div class="chips" id="equipoChips"></div>
+      </div>
+      <div id="equipoApoyo" style="display:none;">
+        <div class="hint" style="font-size:11px; color:var(--text-dim); margin:6px 0;">Eres <b>apoyo</b>: aquí NO se reporta la parada ni la falla (lo hace el responsable). Solo escribe lo que hiciste y tu tiempo.</div>
+        <select id="selResponsable"><option value="" disabled selected>¿Quién es el responsable que reporta la parada?</option></select>
+      </div>
+    </div>
+
+    <div id="bloqueCorrectivo">
+      <label>Tipo de falla</label>
+      <div class="seg small" id="fallaSeg">
+        <button data-v="electrica" class="on">Eléctrica</button>
+        <button data-v="mecanica">Mecánica</button>
+      </div>
+
+      <label>Origen</label>
+      <div class="seg small" id="origenSeg">
+        <button type="button" data-v="operacion" class="on">Operación</button>
+        <button type="button" data-v="mantenimiento">Mantenimiento</button>
+        <button type="button" data-v="imprevisto">Imprevisto</button>
+      </div>
+
+      <div id="fallasComunesBox" style="display:none; margin:14px 0 0;">
+        <label style="margin:0 0 6px;">Fallas comunes para este equipo</label>
+        <div class="chips" id="fallasComunesChips"></div>
+      </div>
+
+      <label>Problema</label>
+      <textarea id="problema" placeholder="Ej. fuga de aceite en sello principal"></textarea>
+      <label>Causa</label>
+      <input type="text" id="causa" placeholder="Ej. desgaste del sello">
+      <label>Solución aplicada</label>
+      <input type="text" id="solucion" placeholder="Ej. reemplazo de sello mecánico">
+
+      <div class="timepickers">
+        <div class="durpicker" data-input="tiempoParada">
+          <div class="tp-label">Tiempo de parada</div>
+          <div class="dur-val"><input type="number" class="dv" value="" min="0" inputmode="numeric"><span class="du">min</span></div>
+          <input type="hidden" id="tiempoParada" value="">
+        </div>
+        <div class="durpicker" data-input="tiempoReparacion">
+          <div class="tp-label">Tiempo de reparación</div>
+          <div class="dur-val"><input type="number" class="dv" value="" min="0" inputmode="numeric"><span class="du">min</span></div>
+          <input type="hidden" id="tiempoReparacion" value="">
+        </div>
+      </div>
+      <div class="timepickers">
+        <div class="durpicker" style="flex:1;" data-input="tiempoEjecucionCorrectivo">
+          <div class="tp-label">Tiempo de ejecución real</div>
+          <div class="dur-val"><input type="number" class="dv" value="" min="0" inputmode="numeric"><span class="du">min</span></div>
+          <input type="hidden" id="tiempoEjecucionCorrectivo" value="">
+        </div>
+      </div>
+      <div class="hint" style="font-size:11px; color:var(--text-dim); margin-top:-6px; margin-bottom:12px;">Este es el tiempo que realmente trabajaste en la tarea — es el que se suma a tu comparativo de horas del turno.</div>
+    </div>
+
+    <div id="bloquePreventivo" style="display:none;">
+      <label>Trabajo realizado</label>
+      <textarea id="trabajoRealizado" placeholder="Ej. lubricación general, cambio de filtros"></textarea>
+      <div class="timepickers">
+        <div class="durpicker" style="flex:1;" data-input="tiempoEjecucion">
+          <div class="tp-label">Tiempo de ejecución</div>
+          <div class="dur-val"><input type="number" class="dv" value="" min="0" inputmode="numeric"><span class="du">min</span></div>
+          <input type="hidden" id="tiempoEjecucion" value="">
+        </div>
+      </div>
+    </div>
+
+    <div id="bloqueNovedad" style="display:none;">
+      <label>Novedad detectada</label>
+      <textarea id="descripcionNovedad" placeholder="Ej. ruido anormal en motor, fuga leve, pieza desgastada — algo que no es urgente pero debe programarse"></textarea>
+      <label>Prioridad sugerida</label>
+      <div class="seg small" id="prioridadSeg">
+        <button type="button" data-v="baja" class="on">Baja</button>
+        <button type="button" data-v="media">Media</button>
+        <button type="button" data-v="alta">Alta</button>
+      </div>
+    </div>
+
+    <label>Hora en que terminaste el trabajo (o detectaste la novedad)</label>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <input type="time" id="horaTrabajo" style="flex:1;">
+      <button type="button" id="btnHoraAhora" style="background:var(--panel2); border:1px solid var(--line); color:var(--text); font-size:12.5px; font-weight:600; padding:10px 14px; border-radius:6px;">Ahora</button>
+    </div>
+    <div class="hint" style="font-size:11px; color:var(--text-dim); margin-top:4px;"><b>Reporta apenas termines (máximo 30 minutos después):</b> si te demoras, el reporte se guarda pero queda MARCADO como tardío para tu jefe. Lo mismo si el trabajo cae fuera de tu turno o se cruza con otro. El sistema registra aparte, y sin que se pueda cambiar, la hora en que envías el reporte.</div>
+
+    <label>Fotos (1-2)</label>
+    <div class="photos">
+      <label class="photobox" id="pbox1"><span>+</span><input type="file" accept="image/*" capture="environment" id="foto1"></label>
+      <label class="photobox" id="pbox2"><span>+</span><input type="file" accept="image/*" capture="environment" id="foto2"></label>
+    </div>
+
+    <div id="errMsg" class="err" style="display:none;"></div>
+    <button class="save" id="btnGuardar">Guardar reporte</button>
+    <div class="status">Este aplicativo solo envía reportes — no muestra el historial.</div>
+
+    </div>
+    <div id="comparativoTurno" style="display:none; margin-top:16px;"></div>
+  </section>
+</div>
+
+<div class="res-fondo" id="resFondo"><div class="res-caja" id="resCaja" role="alertdialog" aria-live="assertive">
+  <div class="res-icono" id="resIcono"></div><div class="res-titulo" id="resTitulo"></div><div class="res-texto" id="resTexto"></div>
+  <div class="res-btns" id="resBtns"></div></div></div>
+<div class="res-fondo" id="turnoFondo"><div class="res-caja blanco" id="turnoCaja" role="dialog"><div class="res-titulo" id="turnoTitulo"></div><div id="turnoCuerpo"></div><div class="res-btns" id="turnoBtns" style="margin-top:14px;"></div></div></div>
+<div class="toast" id="toast">Reporte guardado</div>
+
+<script>
+// ---- Respaldo del estado de la app: si el celular borra los datos guardados (localStorage), se recuperan de una copia en cookie.
+// Así el técnico no vuelve a poner URL, PIN ni turno a mitad de su jornada. ----
+(function(){
+  const CLAVES = ['sheetsUrl','sesionItalmant','nombreTecnico','turnoTecnico','turnoActivo','turnosV','resumenTurnoCerrado'];
+  function leerCookie(){ try{ const m = document.cookie.match(/(?:^|; )italmantEstado=([^;]*)/); return m ? JSON.parse(decodeURIComponent(m[1])) : null; }catch(e){ return null; } }
+  function restaurar(){
+    const c = leerCookie(); if(!c) return;
+    try{
+      let falta = false;
+      CLAVES.forEach(k=>{ if(c[k] != null && localStorage.getItem(k) == null){ localStorage.setItem(k, c[k]); falta = true; } });
+    }catch(e){}
+  }
+  function respaldar(){
+    try{
+      const o = {};
+      CLAVES.forEach(k=>{ const v = localStorage.getItem(k); if(v != null) o[k] = v; });
+      if(!o.sesionItalmant && !o.sheetsUrl) return;
+      let txt = encodeURIComponent(JSON.stringify(o));
+      if(txt.length > 3800){ delete o.resumenTurnoCerrado; txt = encodeURIComponent(JSON.stringify(o)); }
+      if(txt.length > 3800) return;
+      document.cookie = 'italmantEstado=' + txt + '; max-age=' + (3*86400) + '; path=/; SameSite=Lax';
+    }catch(e){}
+  }
+  window.__borrarRespaldoEstado = function(){ try{ document.cookie = 'italmantEstado=; max-age=0; path=/'; }catch(e){} };
+  restaurar();
+  setInterval(respaldar, 4000);
+  window.addEventListener('pagehide', respaldar);
+  document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'hidden') respaldar(); });
+  setTimeout(respaldar, 1500);
+})();
+</script>
+<script>
+let datosPlanta = {
+  'PLANTA CARNES': {
+    'MAQUINAS Y EQUIPOS': ['EMPACADORA AL VACIO VC999 K12', 'SIERRA ASTECH (CORTADORA DE CHULETAS)', 'TECLE ELECTRICO', 'BANDA TRANPORTADORA #1', 'SIERRA KT460 #1', 'SIERRA KT460 #2', 'SIERRA KT460 #3', 'REPELADORA DE HUESOS FREUND', 'FILTRO SANITARIO CREMINOX', 'EMPACADORA AL VACIO VC999 K6', 'EMPACADORA AL VACIO VC999 K7', 'TANQUE RETRACTIL VC 999', 'TOMBLER #4', 'BANDA TRANPORTADORA #2', 'AFILADOR DE CUCHILLOS', 'ELEVADOR DE CARGA', 'TORNAMESA #1', 'PICADORA DE CARNE CONGELADA DADAUX', 'CLIPEADORA MANUAL', 'DESMEMBRANADORA WEBER', 'DESCUERADORA WEBER#1', 'DESCUERADORA WEBER #2', 'INYECTORA GÜNTHER PI156', 'AGITADOR DE SALMUERA', 'SIERRA ELECTRICA', 'BANDA TRANPORTADORA #3', 'HIDROLAVADORA MSH', 'TORNAMESA #2', 'DESHUESADORA HIGHTECH', 'TORNILLO TRANSPORTADOR HIGHTECH', 'QUEBRANTADOR DE HUESOS HIGHTECH', 'SIERRA NEUMATICA #1', 'SIERRA NEUMATICA #2', 'PICADORA DE BLOQUES CONGELADOS XIAOJIN', 'BANDA TRANPORTADORA #4 PEQUEÑA', 'CUCHILLO CIRCULAR ELÉCTRICO IBEX', 'TUNEL DE LAVADO DE GAVETAS #1', 'BRAZO HIDRÁULICO', 'DETECTOR DE METALES'],
+    'MONTACARGAS': ['MONTACARGAS JUNHENRICH', 'MONTACARGAS TOYOTA RETRACTIL', 'MONTACARGAS TOYOTA'],
+    'REFRIGERACION': ['CAMARA FRIGORIFICA 1', 'CAMARA FRIGORIFICA 2', 'CAMARA FRIGORIFICA 12', 'CAMARA FRIGORIFICA 13', 'TUNEL DE CONGELAMIENTO', 'CAMARA FRIGORIFICA 15', 'CAMARA FRIGORIFICA MADURACION', 'CAMARA FRIGORIFICA SALA DESPIECE', 'CAMARA FRIGORIFICA 17', 'CAMARA FRIGORIFICA 18', 'CAMARA FRIGORIFICA 22', 'CONTENEDOR'],
+    'AGUA': ['BOMBA DE AGUA #1', 'BOMBA DE AGUA #2'],
+    'BALANZAS': ['BALANZA RECEPCION', 'BALANZA RIEL RECEPCION', 'BALANZA CAMARA 14', 'BALANZA RIEL CAMARA 13', 'BALANZA EMPAQUES', 'BALANZA INYECCION'],
+    'SISTEMA RIELES': ['RIELES SALA DESPIECE', 'RIELES AREA RECEPCION', 'RIELES CÁMARA 13', 'RIELES CÁMARA 12', 'RIEL PARA RECEPCION DE CERDOS #1', 'RIEL PARA RECEPCIÓN DE CERDOS #2'],
+    'CORTINAS Y EXTRACTORES': ['CORTINA DE AIRE FILTRO SANITARIO']
+  },
+  'PLANTA COCCION': {
+    'MAQUINAS Y EQUIPOS': ['HORNO A VEMAG MICROMAT C', 'HORNO B VEMAG MICROMAT C', 'HORNO C VEMAG MICROMAT C', 'HORNO D VEMAG MICROMAT C', 'HORNO E TALSA', 'AHUMADOR No.1 VEMAG', 'AHUMADOR No.2 VEMAG', 'AHUMADOR No.3 LÍQUIDO VEMAG', 'AHUMADOR No.4 LÍQUIDO RIBON', 'PUENTE GRUA', 'MARMITA K', 'MARMITA L', 'MARMITA M', 'MARMITA N', 'MARMITA P', 'MARMITA Q', 'MARMITA R', 'DUCHAS DE ENFRIAMIENTO', 'MULTIMOLDE TOCINOS GRANDE', 'MULTIMOLDE TOCINOS PEQUEÑOS', 'MULTIMOLDE JAMON', 'MULTIMOLDE MORTADELAS'],
+    'REFRIGERACION': ['CHILLER TRANE', 'CHILLER RIBON'],
+    'CORTINAS Y EXTRACTORES': ['EXTRACTOR #1 MARMITAS', 'EXTRACTOR #2 MARMITAS', 'EXTRACTOR #3 MARMITAS', 'EXTRACTOR #4 HORNOS'],
+    'AGUA': ['BOMBA DE AGUA #1 HORNO D', 'BOMBA DE AGUA #2 HORNO D', 'BOMBA DE AGUA #1 HORNA A', 'BOMBA DE AGUA #2 HORNA A', 'BOMBA DE AGUA #1 SEMITERMINADOS', 'BOMBA DE AGUA #2 SEMITERMINADOS'],
+    'BALANZAS': ['BALANZA SEMITERMINADOS']
+  },
+  'PLANTA EMBUTIDOS': {
+    'MAQUINAS Y EQUIPOS': ['MOLINO SEYDELMAN', 'CUTTER KRAMER GREBBE', 'MEZCLADOR TALSA', 'ELEVADOR MEZCLADOR TALSA', 'EMBUTIDORA 7 HANDTMAN', 'RETORCEDORA 4 HANDTMAN', 'COLGADOR 4 HANDTMAN', 'EMBUTIDORA 8 VEMAG', 'RETORCEDORA 8 LPG218', 'COLGADOR 5 VEMAG', 'ELEVADOR EMBUTIDORA 8', 'MOLINO K+G', 'ELEVADOR MOLINO K+G', 'MEZCLADOR SEYDELMAN', 'ELEVADOR MEZCLADOR SEYDELMAN', 'EMBUTIDORA 1 ROBOT 3000DC', 'ATADORA 2 ANDHER', 'EMBUTIDORA 6 DP14E', 'RETORCEDORA 3 FSL211', 'COLGADOR 3 AH214', 'TUNEL DE LAVADO', 'ELEVADOR CAMARA 5', 'AGITADOR SALMUERA OGALSA', 'CONTICUTTER', 'TOMBLER 2', 'TOMBLER 1', 'TOMBLER 3', 'EMULSIFICADOR 2 KS', 'ATADORA 3 ANDHER', 'EMBUTIDORA 4 HP10E', 'INYECTORA GUNTHER PI26', 'ELEVADOR CRUDOS', 'BASTARDO', 'AGITADOR SALMUERA CHINO', 'TENDERIZADOR OGALSA', 'INYECTORA OGALSA', 'ATADORA 4 ANDHER', 'EMBUTIDORA 5 HP10E', 'CLIPEADORA 5 ICA', 'CLIPEADORA 3 FCA 160', 'CLIPEADORA 4 FCA 80', 'EMBUTIDORA 3 HP15C', 'MEZCLADOR VELATY', 'ELEVADOR MEZCLADOR VELATY', 'MEZCLADOR TEQMAQ', 'AUTOCLAVE', 'BATIDORA INDUSTRIAL', 'CARRETILLA ELEVADORA ELÉCTRICA (TRANSPALETA HIDRAULICA)', 'LAVADORA DE VARILLAS', 'FILTRO SANITARIO ROSER (SEMITERMINADOS)', 'PREMIX BASTARDO', 'BOMBA TP7500'],
+    'REFRIGERACION': ['CÁMARA FRIGORIFICA 3', 'CÁMARA FRIGORIFICA 4', 'CÁMARA FRIGORIFICA 5', 'CÁMARA FRIGORIFICA 6', 'CÁMARA FRIGORIFICA 7'],
+    'BALANZAS': ['BALANZA RECEPCION MATERIA PRIMA', 'BALANZA EMBUTIDOS', 'BALANZA MEZCLADO', 'BALANZA INYECCION CRUDOS', 'BALANZA CAMARA 5', 'BALANZA SEMITERMINADOS', 'BALANZA DE COCHE MEZCLADORES', 'BALANZA DE MESA EMBUTIDORAS', 'BALANZA DE MESA CRUDOS'],
+    'CORTINAS Y EXTRACTORES': ['EXTRACTORES CRUDOS', 'CORTINA DE AIRE INGRESO RECEPCION MATERIA PRIMA', 'CORTINA DE AIRE LAVADO DE GAVETAS']
+  },
+  'PLANTA EMPAQUES': {
+    'MAQUINAS Y EQUIPOS': ['TERMOFORMADORA ULMA TFS 400', 'SEPARADORA DE SALCHICHAS #1 VEMAG TM203', 'BANDA TRANPORTADORA DE PESAJE', 'TANQUE DE TERMOENCOGIDO', 'PELADORA DE SALCHICHAS', 'TERMOFORMADORA VC999 RS420', 'EMPACADORA AL VACIO VC999 K12', 'EMPACADORA AL VACIO FRIMAQ', 'AFILADOR DE CUCHILLAS WEBBER #1', 'AFILADOR DE CUCHILLAS WEBBER #2 NUEVO', 'TERMOFORMADORA VC999 P420', 'REBANADORA WEBER 302', 'CORTADORA TREIF', 'SEPARADORA DE SALCHICHAS #2 VEMAG TM203', 'TERMOFORMADORA ULMA', 'REBANADORA WEBER 402', 'SIERRA MAINCA', 'REBANADORA WESLICE 4000', 'TUNEL LAVADO DE GAVETAS #2'],
+    'REFRIGERACION': ['CAMARA FRIGORIFICA 8', 'CAMARA FRIGORIFICA 9', 'CAMARA FRIGORIFICA 10', 'CAMARA FRIGORIFICA INGRESO EMPAQUES'],
+    'CORTINAS Y EXTRACTORES': ['CORTINA DE AIRE INGRESO EMPAQUES']
+  },
+  'CASA DE FUERZA': {
+    'MAQUINAS Y EQUIPOS': ['CALDERO HURST', 'COMPRESOR PORTEN #1', 'SECADOR DE AIRE', 'MAQUINA DE HIELO ZIEGRA', 'MAQUINA DE HIELO WEBER'],
+    'GENERADORES': ['GENERADOR PRODUCCION', 'GENERADOR CARNES', 'GENERADOR KOHLER'],
+    'AGUA': ['#1 BOMBA DE AGUA 10 HP PRINCIPAL', '#2 BOMBA DE AGUA 10 HP PRINCIPAL', '#3 BOMBA DE AGUA 7.5 HP PRINCIPAL AUXILIAR', '#13 BOMBA DE AGUA CALDERO', '#14 BOMBA DE AGUA CALDERO']
+  },
+  'PLANTA CONDIMENTOS': {
+    'MAQUINAS Y EQUIPOS': ['MEZCLADOR 1', 'MEZCLADOR 2', 'COSEDORA DE SACOS 1', 'COSEDORA SACOS 2'],
+    'CORTINAS Y EXTRACTORES': ['RECOLECTOR DE POLVOS'],
+    'BALANZAS': ['BALANZA DE PEDESTAL 1']
+  },
+  'PLANTA DE SALSAS': {
+    'MAQUINAS Y EQUIPOS': ['CALDERO', 'COMPRESOR', 'BOMBA DE AGUA', 'MARMITA 1', 'MARMITA 2', 'MARMITA 3', 'LICUADORA 1', 'LICUADORA 2', 'EMULSIFICADOR', 'ENVASADORA 1', 'ENVASADORA 2', 'SELLADORA 1', 'SELLADORA 2', 'ETIQUETADORA', 'APILADORA ELECTRICO', 'TANQUE DE AGUA CALIENTE'],
+    'CORTINAS Y EXTRACTORES': ['EXTRACTOR'],
+    'BALANZAS': ['BALANZA DE PEDESTAL 1', 'BALANZA DE PEDESTAL 2'],
+    'REFRIGERACION': ['CAMARA FRIGORIFICA 1', 'CÁMARA FRIGORIFICA 2']
+  },
+  'PLANTA LOGISTICA': {
+    'BALANZAS': ['BALANZA MUELLE 2', 'BALANZA MUELLE 3', 'BALANZA MUELLE 4', 'BALANZA MUELLE 5', 'BALANZA MUELLE 6', 'BALANZA MUELLE 7', 'BALANZA CAMARA 10', 'BALANZA CAMARA 21', 'BALANZA MESA 1', 'BALANZA MESA 2', 'BALANZA MESA 3', 'BALANZA MESA 4', 'BALANZA MESA 5', 'BALANZA MESA 6', 'BALANZA MESA 7'],
+    'MAQUINAS Y EQUIPOS': ['ELEVADOR CAMARA 21'],
+    'GENERADORES': ['GENERADOR CENTRO LOGISTICO'],
+    'RACKS': ['RACKS'],
+    'REFRIGERACION': ['CAMARA 16 REFRIGERACION', 'CAMARA 16 CONGELACION', 'CAMARA 21']
+  },
+  'PLANTA NUGGETS': {
+    'REFRIGERACION': ['CAMARA FRIGORIFICA 1'],
+    'MAQUINAS Y EQUIPOS': ['APILADOR ELECTRICO', 'FORMADORA', 'MEZCLADOR JIXIANG', 'ELEVADORA JIXIANG', 'MOLINO HELPER', 'BATTERING', 'ELEVADOR HELPER', 'FREIDORA', 'APANADORA', 'ENFRIADOR', 'IQF', 'COMPRESOR IQF', 'EVAPORADOR IQF']
+  },
+  'PLANTA VICERAS': {
+    'MAQUINAS Y EQUIPOS': ['PELADORA DE PATAS', 'CENTRIFUGA', 'ESMERIL', 'MARMITA', 'TANQUE AGUA CALIENTE', 'EMPACADORA WEBOMATIC', 'DESPEZUÑADORA'],
+    'BALANZAS': ['BALANZA DE PISO', 'BALANZA DE COCHE'],
+    'REFRIGERACION': ['CAMARA FRIGORIFICA 1', 'CAMARA FRIGORIFICA 2']
+  },
+  'PLANTA PREPARADOS': {
+    'MAQUINAS Y EQUIPOS': ['CUTTER', 'EMPACADORA', 'MOLINO', 'MEZCLADOR', 'EMBUTIDORA', 'FORMADORA', 'HORNO', 'ROSTIZADORA', 'MARMITA 1', 'MARMITA 2', 'LICUADORA 1', 'LICUADORA 2', 'CLIPEADORA']
+  }
+};
+
+// Fallas comunes según palabra clave en el nombre de la máquina.
+// Se puede ampliar con más tipos de equipo cuando se definan.
+const FALLAS_COMUNES = {
+  'EMBUTIDORA': ['Falla sistema de vacío', 'Falla sistema motriz', 'Falla lubricación']
+};
+
+function getFallasComunes(nombreMaquina){
+  if(!nombreMaquina) return null;
+  const nombre = nombreMaquina.toUpperCase();
+  for(const clave in FALLAS_COMUNES){
+    if(nombre.includes(clave)) return FALLAS_COMUNES[clave];
+  }
+  return null;
+}
+
+function getNombreTecnico(){
+  return localStorage.getItem('nombreTecnico') || '';
+}
+function getTurnoHabitual(){
+  return localStorage.getItem('turnoTecnico') || '';
+}
+function getTurno(){
+  const a = (function(){ try{ const t = JSON.parse(localStorage.getItem('turnoActivo') || 'null'); return t && t.turno; }catch(e){ return null; } })();
+  return a || getTurnoHabitual();
+}
+const HORAS_POR_TURNO = {
+  'Turno 1': 11,   // 06:00–18:00 = 12 h menos 1 h de almuerzo = 11 h efectivas
+  'Turno 2': 12,   // 18:00–06:00
+  'Turno 3': 8     // 08:00–18:00 = 10 h menos 2 h de almuerzo = 8 h efectivas
+};
+// Los turnos cambiaron (Turno 1 06–18, Turno 2 18–06, Turno 3 08–18): una sola vez se pide elegir de nuevo el turno.
+(function(){ try{ if(localStorage.getItem('turnosV') !== '2'){ localStorage.removeItem('turnoTecnico'); localStorage.removeItem('turnoActivo'); localStorage.setItem('turnosV','2'); } }catch(e){} })();
+function getEficienciaTurno(turno){
+  const horas = HORAS_POR_TURNO[turno] || 8;
+  return horas < 12 ? 0.85 : 0.80;
+}
+function getMinutosDisponiblesTurno(turno){
+  const horas = HORAS_POR_TURNO[turno] || 8;
+  return horas * 60 * getEficienciaTurno(turno);
+}
+
+let reportesSesion = [];
+function minutosDeReporte(r){
+  if(r.tipo==='novedad') return 0;
+  if(r.detalle.duracionMin != null) return r.detalle.duracionMin;
+  // Compatibilidad con reportes correctivos guardados antes de tener el campo "tiempo de ejecución".
+  if(r.tipo==='correctivo') return (r.detalle.tiempoParadaMin||0) + (r.detalle.tiempoReparacionMin||0);
+  return 0;
+}
+function esMismoDia(fechaIso){
+  const d = new Date(fechaIso);
+  const n = new Date();
+  return d.getFullYear()===n.getFullYear() && d.getMonth()===n.getMonth() && d.getDate()===n.getDate();
+}
+
+// ---- Turno en curso: el técnico inicia su turno, sus reportes se acumulan y al final ve el resumen ----
+function normNombre(s){ return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim().toUpperCase(); }
+function fmtMin(m){
+  m = Math.round(m||0);
+  if(m < 60) return m + ' min';
+  const h = Math.floor(m/60), r = m % 60;
+  return h + ' h' + (r ? ' ' + r + ' min' : '');
+}
+function getTurnoActivo(){
+  try{ const t = JSON.parse(localStorage.getItem('turnoActivo') || 'null'); return (t && t.turno && t.inicio) ? t : null; }catch(e){ return null; }
+}
+function guardarTurnoActivo(t){ try{ if(t) localStorage.setItem('turnoActivo', JSON.stringify(t)); else localStorage.removeItem('turnoActivo'); }catch(e){} }
+function getResumenAnterior(){ try{ return JSON.parse(localStorage.getItem('resumenTurnoCerrado') || 'null'); }catch(e){ return null; } }
+function esUnTipo(i, t){ return i.tipo === t; }
+// Cada reporte guardado en el turno deja aquí una copia mínima para sumar y para el resumen (funciona sin señal).
+function registrarEnTurno(r){
+  const t = getTurnoActivo(); if(!t) return;
+  const d = r.detalle || {};
+  t.items = t.items || [];
+  t.items.push({ id: r.id, horaTrabajo: r.horaTrabajo, fecha: r.fecha, area: r.area, maquina: r.maquina, tipo: r.tipo,
+    min: minutosDeReporte(r), parada: r.tipo === 'correctivo' ? (d.tiempoParadaMin || 0) : 0,
+    desc: (d.problema || d.trabajo || d.novedad || '').slice(0, 80) });
+  guardarTurnoActivo(t);
+}
+// Todo lo que se calcula de un turno (en curso o ya cerrado) sale de aquí.
+function resumenDeTurno(t, finIso){
+  const items = (t.items || []).slice().sort((a,b)=> new Date(a.horaTrabajo||a.fecha) - new Date(b.horaTrabajo||b.fecha));
+  const pend = new Set(getCola().map(r=>r.id));
+  const horasTurno = HORAS_POR_TURNO[t.turno] || 8;
+  const min = items.reduce((a,i)=>a+(i.min||0), 0);
+  const fin = finIso || new Date().toISOString();
+  return {
+    turno: t.turno, tecnico: t.tecnico || getNombreTecnico(), inicio: t.inicio, fin,
+    durMin: Math.max(0, Math.round((new Date(fin) - new Date(t.inicio))/60000)),
+    items, n: items.length, min, horasTurno,
+    pct: Math.round(min / (horasTurno*60) * 100),
+    metaMin: horasTurno*60*getEficienciaTurno(t.turno),
+    correctivos: items.filter(i=>esUnTipo(i,'correctivo')).length,
+    preventivos: items.filter(i=>esUnTipo(i,'preventivo')).length,
+    otros: items.filter(i=>esUnTipo(i,'otro')).length,
+    inspecciones: items.filter(i=>esUnTipo(i,'inspeccion')).length,
+    novedades: items.filter(i=>esUnTipo(i,'novedad')).length,
+    paradaMin: items.reduce((a,i)=>a+(i.parada||0), 0),
+    pendientes: items.filter(i=>pend.has(i.id)).length,
+    pendIds: Array.from(pend)
+  };
+}
+const NOMBRE_TIPO = {correctivo:'Correctivo', preventivo:'Preventivo', inspeccion:'Inspección de rutina', otro:'Otro', novedad:'Novedad'};
+function fechaLarga(iso){ const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('es-EC',{day:'2-digit',month:'2-digit',year:'numeric'}) + ' ' + horaCorta(iso); }
+function htmlResumen(r){
+  const pend = new Set(r.pendIds || []);
+  const filas = r.items.map(i=>`<tr><td style="white-space:nowrap;">${horaCorta(i.horaTrabajo||i.fecha)}</td><td>${i.area||''}${i.maquina?' / '+i.maquina:''}<br><span style="color:var(--text-dim);">${NOMBRE_TIPO[i.tipo]||i.tipo}</span></td><td style="text-align:right; white-space:nowrap;">${i.tipo==='novedad'?'—':fmtMin(i.min)}${pend.has(i.id)?' ⏳':''}</td></tr>`).join('');
+  return `<div style="font-size:12.5px; color:var(--text-dim); text-align:center;">${r.tecnico}<br>${r.turno} · ${fechaLarga(r.inicio)} → ${horaCorta(r.fin)} (${fmtMin(r.durMin)})</div>
+    <div class="rs-grid">
+      <div>Reportes<b>${r.n}</b></div><div>Tiempo reportado<b>${fmtMin(r.min)}</b></div>
+      <div>% de las ${r.horasTurno} h del turno<b style="color:${r.pct>110?'var(--red)':'var(--green)'};">${r.pct}%</b></div><div>Tiempo de parada<b>${fmtMin(r.paradaMin)}</b></div>
+      <div>Correctivos<b>${r.correctivos}</b></div><div>Preventivos, inspecciones y otros<b>${r.preventivos + r.inspecciones + r.otros}</b></div>
+    </div>
+    ${r.novedades ? `<div style="font-size:12.5px;">Novedades reportadas: <b>${r.novedades}</b></div>` : ''}
+    ${r.pendientes ? `<div style="margin-top:8px; padding:8px 10px; background:#FFF4DC; color:#7A5200; border-radius:8px; font-size:12.5px; font-weight:600;">⏳ ${r.pendientes} reporte${r.pendientes>1?'s':''} sin enviar (marcados con ⏳). Se enviará${r.pendientes>1?'n':''} solo${r.pendientes>1?'s':''} cuando haya señal.</div>` : ''}
+    <table class="rs-lista"><tbody>${filas || '<tr><td>No hubo reportes en este turno.</td></tr>'}</tbody></table>`;
+}
+function textoResumen(r){
+  const nom = {correctivo:'Correctivo', preventivo:'Preventivo', inspeccion:'Inspección de rutina', otro:'Otro', novedad:'Novedad'};
+  return ['RESUMEN DE TURNO — ' + r.tecnico, r.turno + ' · ' + fechaLarga(r.inicio) + ' → ' + horaCorta(r.fin) + ' (' + fmtMin(r.durMin) + ')',
+    'Reportes: ' + r.n + ' · Tiempo reportado: ' + fmtMin(r.min) + ' (' + r.pct + '% de las ' + r.horasTurno + ' h)',
+    'Correctivos: ' + r.correctivos + ' (parada total ' + fmtMin(r.paradaMin) + ') · Preventivos: ' + r.preventivos + ' · Inspecciones: ' + r.inspecciones + ' · Otros: ' + r.otros + ' · Novedades: ' + r.novedades,
+    '', 'Detalle:'].concat(r.items.map(i=> horaCorta(i.horaTrabajo||i.fecha) + ' ' + (i.area||'') + (i.maquina?' / '+i.maquina:'') + ' — ' + (nom[i.tipo]||i.tipo) + (i.tipo==='novedad'?'':' — ' + fmtMin(i.min)))).join('\n');
+}
+function copiarTexto(texto, boton){
+  const listo = ()=>{ if(boton){ const o = boton.textContent; boton.textContent = '✔ Copiado'; setTimeout(()=>boton.textContent = o, 1800); } };
+  try{ navigator.clipboard.writeText(texto).then(listo, ()=>{}); }catch(e){}
+}
+function cerrarModalTurno(){ document.getElementById('turnoFondo').classList.remove('show'); }
+function abrirModalTurno(titulo, cuerpoHtml, botones){
+  document.getElementById('turnoTitulo').textContent = titulo;
+  document.getElementById('turnoCuerpo').innerHTML = cuerpoHtml;
+  const cont = document.getElementById('turnoBtns'); cont.innerHTML = '';
+  botones.forEach(b=>{ const x = document.createElement('button'); x.textContent = b.t; if(b.c) x.className = b.c; x.onclick = ()=>b.f(x); cont.appendChild(x); });
+  document.getElementById('turnoFondo').classList.add('show');
+}
+
+function iniciarTurno(turno){
+  guardarTurnoActivo({ turno, inicio: new Date().toISOString(), tecnico: getNombreTecnico(), items: [] });
+  try{ localStorage.removeItem('resumenTurnoCerrado'); }catch(e){}
+  refrescarTurnoUI();
+}
+function pedirFinDeTurno(){
+  const t = getTurnoActivo(); if(!t) return;
+  const r = resumenDeTurno(t);
+  abrirModalTurno('Resumen de tu turno', htmlResumen(r), [
+    { t: 'Terminar mi turno', f: ()=>confirmarFinDeTurno() },
+    { t: 'Copiar resumen', c: 'sec', f: (b)=>copiarTexto(textoResumen(r), b) },
+    { t: 'Seguir reportando', c: 'sec', f: cerrarModalTurno }
+  ]);
+}
+function confirmarFinDeTurno(auto){
+  const t = getTurnoActivo(); if(!t) return;
+  const ultimo = (t.items||[]).reduce((m,i)=> Math.max(m, new Date(i.fecha||0).getTime()||0), 0);
+  const fin = auto ? new Date(ultimo || new Date(t.inicio).getTime()).toISOString() : new Date().toISOString();
+  const r = resumenDeTurno(t, fin); r.cierreAuto = !!auto;
+  try{ localStorage.setItem('resumenTurnoCerrado', JSON.stringify(r)); }catch(e){}
+  guardarTurnoActivo(null);
+  cerrarModalTurno();
+  refrescarTurnoUI();
+  if(!auto) mostrarResultado(true, 'TURNO TERMINADO', r.n + ' reporte' + (r.n===1?'':'s') + ' · ' + fmtMin(r.min) + ' reportados (' + r.pct + '% del turno).' + (r.pendientes ? '\n⏳ ' + r.pendientes + ' sin enviar: se enviarán solos cuando haya señal.' : '\nTodo lo reportado llegó al sistema.'));
+}
+// Si el turno quedó abierto desde hace demasiado (se olvidó terminarlo), se cierra solo al abrir la app.
+function cerrarTurnoOlvidado(){
+  const t = getTurnoActivo(); if(!t) return;
+  const limite = ((HORAS_POR_TURNO[t.turno] || 8) + 5) * 3600000;
+  if(Date.now() - new Date(t.inicio).getTime() > limite){
+    confirmarFinDeTurno(true);
+    const r = getResumenAnterior();
+    if(r){ r.avisoOlvido = true; try{ localStorage.setItem('resumenTurnoCerrado', JSON.stringify(r)); }catch(e){} }
+  }
+}
+function refrescarTurnoUI(){
+  const sec = document.getElementById('turnoSection'), campos = document.getElementById('formCampos');
+  if(!sec || !campos) return;
+  const t = getTurnoActivo();
+  document.getElementById('turnoDisplay').textContent = t ? (t.turno + ' (en curso)') : 'sin iniciar';
+  if(t){
+    const r = resumenDeTurno(t);
+    sec.innerHTML = `<div class="turno-bar"><div><b>${t.turno}</b> en curso desde las ${horaCorta(t.inicio)}<small>${r.n} reporte${r.n===1?'':'s'} · ${fmtMin(r.min)} acumulados</small></div><button type="button" class="btn-fin" id="btnFinTurno">Fin de turno</button></div>`;
+    campos.style.display = 'block';
+    document.getElementById('btnFinTurno').onclick = pedirFinDeTurno;
+  } else {
+    const prev = getResumenAnterior();
+    const opciones = document.getElementById('inputTurno').innerHTML;
+    sec.innerHTML = `<div class="turno-card"><h2>Inicia tu turno</h2>
+      <div style="font-size:12.5px; color:var(--text-dim); margin-bottom:8px;">Elige el turno en el que estás. Tus reportes se irán sumando hasta que toques "Fin de turno".</div>
+      <select id="selTurnoInicio">${opciones}</select>
+      <button class="save" id="btnIniciarTurno" style="margin-top:10px;">Iniciar turno</button></div>
+      ${prev ? `<details class="turno-card" style="border-color:var(--line);" open><summary style="font-weight:700; cursor:pointer;">Resumen de tu turno anterior${prev.cierreAuto ? ' (se cerró solo: no lo terminaste)' : ''}</summary>${htmlResumen(prev)}<button type="button" class="btn-fin" id="btnCopiarPrev" style="margin-top:10px; color:var(--green); border-color:var(--green);">Copiar resumen</button></details>` : ''}`;
+    const sel = document.getElementById('selTurnoInicio');
+    sel.value = getTurnoHabitual(); if(!sel.value) sel.selectedIndex = 0;
+    document.getElementById('btnIniciarTurno').onclick = ()=>{
+      if(!sel.value){ mostrarError('Elige el turno en el que estás para iniciar.'); return; }
+      iniciarTurno(sel.value);
+    };
+    const bc = document.getElementById('btnCopiarPrev'); if(bc) bc.onclick = ()=>copiarTexto(textoResumen(prev), bc);
+    campos.style.display = 'none';
+  }
+  mostrarComparativoTurno();
+}
+
+function resumenJornada(){
+  const t = getTurnoActivo();
+  const r = t ? resumenDeTurno(t) : { min:0, pct:0, horasTurno: HORAS_POR_TURNO[getTurno()] || 8, metaMin:0, n:0, items:[], pendIds:[] };
+  return r;
+}
+
+async function mostrarComparativoTurno(){
+  const panel = document.getElementById('comparativoTurno');
+  const t = getTurnoActivo();
+  if(!t || !getNombreTecnico()){ panel.style.display = 'none'; return; }
+  const r = resumenDeTurno(t);
+  const pend = new Set(r.pendIds);
+  const colorBarra = r.pct > 110 ? 'var(--red)' : (r.pct > 100 ? '#E0A100' : 'var(--green)');
+  const filas = r.items.map(i=>`<tr><td>${horaCorta(i.horaTrabajo||i.fecha)}</td><td>${i.area||''}${i.maquina ? ' / ' + i.maquina : ''}</td><td style="text-align:right; white-space:nowrap;">${i.tipo === 'novedad' ? 'novedad' : fmtMin(i.min)}${pend.has(i.id) ? ' ⏳' : ''}</td></tr>`).join('');
+  panel.innerHTML = `
+    <div class="comp-card">
+      <div class="comp-title">Tiempo reportado en tu turno (${t.turno})</div>
+      <div class="comp-nums"><span class="big">${fmtMin(r.min)}</span><span class="of">${r.pct}% de las ${r.horasTurno} h del turno</span></div>
+      <div class="comp-track"><div class="comp-fill" style="width:${Math.min(100,r.pct)}%; background:${colorBarra};"></div></div>
+      <div class="comp-note">${r.n} reporte${r.n===1?'':'s'} desde que iniciaste el turno. Meta de uso del turno: ${fmtMin(r.metaMin)}.${r.pct > 110 ? ' <b style="color:var(--red);">Superas el turno: revisa que los tiempos estén bien escritos.</b>' : ''}${r.pendientes ? ' <b style="color:#7A5200;">⏳ ' + r.pendientes + ' sin enviar (ya cuentan aquí).</b>' : ''}${getSheetsUrl() ? '' : ' (sin hoja configurada)'}</div>
+      <details style="margin-top:10px;"><summary style="font-size:12.5px; font-weight:600; cursor:pointer;">Ver los reportes que suman (${r.n})</summary>
+        <table style="width:100%; font-size:12px; margin-top:6px; border-collapse:collapse;"><tbody>${filas || '<tr><td>Aún no hay reportes en este turno.</td></tr>'}</tbody></table>
+      </details>
+    </div>`;
+  panel.style.display = 'block';
+}
+
+
+// ===================== ACCESO CON PIN (sesión del técnico) =====================
+// Cada técnico entra con su PIN personal de 4 dígitos. El servidor entrega una sesión que dura hasta el fin de su turno
+// (más 1 hora para corregir). Si el jefe cambia o anula el PIN, la sesión deja de servir en ese instante.
+const SES_KEY = 'sesionItalmant';
+function getSesion(){ try{ const s = JSON.parse(localStorage.getItem(SES_KEY) || 'null'); return (s && s.token) ? s : null; }catch(e){ return null; } }
+function guardarSesion(s){ try{ localStorage.setItem(SES_KEY, JSON.stringify(s)); }catch(e){} try{ if(typeof cargarCatalogoHoja === 'function') setTimeout(cargarCatalogoHoja, 300); }catch(e){} }
+function borrarSesion(){ try{ localStorage.removeItem(SES_KEY); }catch(e){} }
+function sesionVigente(){ const s = getSesion(); return !!(s && s.exp > Date.now() && s.nombre && s.nombre === getNombreTecnico()); }
+function exigirSesion(){ if(sesionVigente()) return true; mostrarOnboardingSiHaceFalta(); return false; }
+function marcarSesionCaida(r){
+  borrarSesion();
+  if(r && r.desactivado){ try{ localStorage.setItem('avisoIngreso', r.error || 'Tu acceso fue desactivado. Habla con tu jefe.'); }catch(e){} }
+  try{ actualizarEstadoEnvio(); }catch(e){}
+}
+// Todas las llamadas a la hoja llevan la sesión; las que no la tienen ni se envían.
+(function(){
+  const original = window.fetch.bind(window);
+  window.fetch = function(input, init){
+    const base = getSheetsUrl();
+    const url = typeof input === 'string' ? input : ((input && input.url) || '');
+    if(!base || url.indexOf(base) !== 0) return original(input, init);
+    init = init || {};
+    const esPost = String(init.method || 'GET').toUpperCase() === 'POST';
+    let cuerpo = null;
+    if(esPost){ try{ cuerpo = JSON.parse(init.body); }catch(e){ cuerpo = null; } }
+    const esLogin = !!(cuerpo && cuerpo.accion === 'login');
+    const q = url.indexOf('?') === -1 ? '' : url.slice(url.indexOf('?') + 1);
+    const publico = !esPost && /(^|&)tipo=(version|tecnicos)(&|$)/.test(q);
+    if(!esLogin && !publico){
+      if(!sesionVigente()){
+        return Promise.resolve(new Response(JSON.stringify({ok:false, sesionInvalida:true, error:'Ingresa con tu PIN.'}), {status:200, headers:{'Content-Type':'application/json'}}));
+      }
+      const tok = getSesion().token;
+      if(esPost){ if(cuerpo){ cuerpo.token = tok; init = Object.assign({}, init, {body: JSON.stringify(cuerpo)}); } }
+      else input = url + (url.indexOf('?') === -1 ? '?' : '&') + 'token=' + encodeURIComponent(tok);
+    }
+    return original(input, init).then(function(resp){
+      if(!esLogin && !publico){ resp.clone().json().then(function(d){ if(d && d.sesionInvalida && !d.reintentar) marcarSesionCaida(d); }).catch(function(){}); }
+      return resp;
+    });
+  };
+})();
+// Lista de técnicos activos tomada de la hoja (si no hay señal o la hoja es antigua, queda la lista que trae la app).
+async function refrescarNombresTecnicos(){
+  const base = getSheetsUrl(); if(!base) return;
+  try{
+    const r = await fetch(base + (base.indexOf('?') === -1 ? '?' : '&') + 'tipo=tecnicos&_=' + Date.now(), {cache:'no-store'});
+    const d = await r.json();
+    if(!d || !d.ok || !Array.isArray(d.tecnicos) || !d.tecnicos.length) return;
+    const sel = document.getElementById('inputNombre'); const previo = sel.value || getNombreTecnico();
+    sel.innerHTML = '';
+    const ph = document.createElement('option'); ph.value = ''; ph.disabled = true; ph.textContent = 'Selecciona tu nombre'; sel.appendChild(ph);
+    d.tecnicos.forEach(function(n){ const o = document.createElement('option'); o.textContent = n; sel.appendChild(o); });
+    sel.value = d.tecnicos.indexOf(previo) !== -1 ? previo : '';
+    actualizarFilaPin();
+  }catch(e){}
+}
+function actualizarFilaPin(){
+  const fila = document.getElementById('filaPin'); if(!fila) return;
+  const s = getSesion();
+  fila.style.display = (sesionVigente() && s && document.getElementById('inputNombre').value === s.nombre) ? 'none' : 'block';
+}
+// Cambiar el propio PIN
+(function(){
+  const css = document.createElement('style');
+  css.textContent = '#pnFondo{position:fixed; inset:0; background:rgba(0,0,0,.55); display:none; align-items:flex-start; justify-content:center; z-index:9999; padding:14px; overflow-y:auto;}' +
+    '#pnFondo.show{display:flex;} #pnCaja{background:#fff; color:#1F2A24; width:100%; max-width:380px; border-radius:16px; padding:18px 16px; margin:auto 0; box-shadow:0 12px 40px rgba(0,0,0,.4);}' +
+    '#pnCaja h2{margin:0 0 4px; font-size:19px; color:#1F7A4D;} #pnCaja .pn-sub{font-size:12px; color:#5C6671; margin-bottom:8px;}' +
+    '#pnCaja label{display:block; font-size:12.5px; font-weight:700; margin:10px 0 3px; color:#3E464F;}' +
+    '#pnCaja input{width:100%; box-sizing:border-box; padding:10px; border:1px solid #C5CCC8; border-radius:8px; font-size:18px; letter-spacing:6px; text-align:center; background:#fff; color:#1F2A24;}' +
+    '#pnCaja .pn-msg{min-height:18px; margin-top:10px; font-size:13px; font-weight:600;} #pnCaja .pn-bot{display:flex; gap:8px; margin-top:12px;}' +
+    '#pnCaja button{flex:1; padding:12px; border-radius:10px; border:none; font-size:14px; font-weight:700;} #pnGuardar{background:#5E9431; color:#fff;} #pnCancelar{background:#EEF0F2; color:#3E464F;}';
+  document.head.appendChild(css);
+  const f = document.createElement('div'); f.id = 'pnFondo';
+  f.innerHTML = '<div id="pnCaja" role="dialog"><h2>Cambiar mi PIN</h2><div class="pn-sub">El PIN nuevo tiene 4 dígitos. Es personal: no lo compartas con nadie.</div>' +
+    '<label for="pnActual">PIN actual</label><input id="pnActual" type="password" inputmode="numeric" maxlength="6" autocomplete="off">' +
+    '<label for="pnNuevo">PIN nuevo</label><input id="pnNuevo" type="password" inputmode="numeric" maxlength="6" autocomplete="off">' +
+    '<label for="pnNuevo2">Repite el PIN nuevo</label><input id="pnNuevo2" type="password" inputmode="numeric" maxlength="6" autocomplete="off">' +
+    '<div class="pn-msg" id="pnMsg"></div><div class="pn-bot"><button type="button" id="pnCancelar">Cancelar</button><button type="button" id="pnGuardar">Guardar PIN</button></div></div>';
+  document.body.appendChild(f);
+  const $ = id => document.getElementById(id);
+  const msg = (t, ok) => { $('pnMsg').textContent = t; $('pnMsg').style.color = ok ? '#1F7A4D' : '#C8102E'; };
+  window.abrirCambioPin = function(){
+    if(!exigirSesion()) return;
+    ['pnActual','pnNuevo','pnNuevo2'].forEach(i=>{ $(i).value = ''; }); msg('', true); $('pnGuardar').disabled = false; f.classList.add('show');
+  };
+  $('pnCancelar').onclick = function(){ f.classList.remove('show'); };
+  $('pnGuardar').onclick = async function(){
+    const a = $('pnActual').value.trim(), n = $('pnNuevo').value.trim(), n2 = $('pnNuevo2').value.trim();
+    if(!/^\d{4,6}$/.test(a)) return msg('Escribe tu PIN actual.', false);
+    if(!/^\d{4}$/.test(n)) return msg('El PIN nuevo debe tener exactamente 4 dígitos.', false);
+    if(n !== n2) return msg('Los dos PIN nuevos no coinciden.', false);
+    $('pnGuardar').disabled = true; msg('Guardando…', true);
+    try{
+      const resp = await fetch(getSheetsUrl(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({accion:'cambiarPin', actual:a, nuevo:n})});
+      const d = await resp.json();
+      if(d && d.sesionInvalida){ f.classList.remove('show'); return; }
+      if(!d || !d.ok){ msg((d && d.error) || 'No se pudo cambiar el PIN.', false); $('pnGuardar').disabled = false; return; }
+      const s = getSesion() || {}; guardarSesion({token:d.token, exp:d.exp, nombre:s.nombre || getNombreTecnico()});
+      msg('✔ PIN cambiado. Úsalo la próxima vez que ingreses.', true);
+      setTimeout(function(){ f.classList.remove('show'); }, 1600);
+    }catch(e){ msg('No hay conexión. Intenta de nuevo con señal.', false); $('pnGuardar').disabled = false; }
+  };
+})();
+
+const URL_HOJA_FIJA = '';   // Si quieres que la app ya traiga la hoja, pega aquí la URL que termina en /exec (entre las comillas)
+function guardarSheetsUrl(url){
+  try{ localStorage.setItem('sheetsUrl', url); }catch(e){}
+  try{ sessionStorage.setItem('sheetsUrl', url); }catch(e){}
+  try{ document.cookie = 'sheetsUrl=' + encodeURIComponent(url) + '; max-age=31536000; path=/; SameSite=Lax'; }catch(e){}
+}
+function borrarSheetsUrl(){
+  try{ localStorage.removeItem('sheetsUrl'); }catch(e){}
+  try{ sessionStorage.removeItem('sheetsUrl'); }catch(e){}
+  try{ document.cookie = 'sheetsUrl=; max-age=0; path=/'; }catch(e){}
+}
+function getSheetsUrl(){
+  let u = '';
+  try{ u = localStorage.getItem('sheetsUrl') || ''; }catch(e){}
+  if(!u){ try{ u = sessionStorage.getItem('sheetsUrl') || ''; }catch(e){} }
+  if(!u){ try{ const m = document.cookie.match(/(?:^|; )sheetsUrl=([^;]*)/); if(m) u = decodeURIComponent(m[1]); }catch(e){} }
+  if(!u) u = URL_HOJA_FIJA;
+  if(u){ let enLocal = ''; try{ enLocal = localStorage.getItem('sheetsUrl') || ''; }catch(e){} if(enLocal !== u) guardarSheetsUrl(u); }   // si el celular borró uno de los lugares, se restaura desde otro
+  return u;
+}
+// Enlace con la hoja incluida: https://tu-sitio.netlify.app/?hoja=URL  (se guarda sola la primera vez)
+try{
+  const pHoja = new URLSearchParams(location.search).get('hoja');
+  if(pHoja && /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(pHoja)) guardarSheetsUrl(pHoja);
+}catch(e){}
+try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}   // pide al navegador que no borre los datos de la app
+function actualizarCampoSheetsUrl(){
+  const url = getSheetsUrl();
+  const campo = document.getElementById('inputSheetsUrl');
+  const fila = document.getElementById('filaSheetsUrl');
+  const link = document.getElementById('cambiarSheetsUrl');
+  document.getElementById('sheetsUrlDisplay').textContent = url ? 'configurada' : 'sin configurar';
+  link.style.display = 'inline';
+  link.textContent = url ? '(restablecer)' : '(configurar)';
+  if(url){
+    campo.value = url;
+    campo.disabled = true;
+    fila.style.display = 'none';
+  } else {
+    campo.disabled = false;
+    fila.style.display = 'block';
+  }
+}
+function mostrarOnboardingSiHaceFalta(){
+  const nombre = getNombreTecnico();
+  const turno = getTurno();
+  actualizarCampoSheetsUrl();
+  document.getElementById('turnoDisplay').textContent = turno || 'sin seleccionar';   // (se actualiza con el turno en curso)
+  if(nombre && turno && sesionVigente()){
+    document.getElementById('nombreDisplay').textContent = nombre;
+    document.getElementById('onboarding').style.display = 'none';
+    document.getElementById('formSection').style.display = 'block';
+    document.getElementById('accesoProgramacion').style.display = getSheetsUrl() ? 'block' : 'none';
+    cerrarTurnoOlvidado();
+    refrescarTurnoUI();
+  } else {
+    document.getElementById('nombreDisplay').textContent = nombre || 'sin configurar';
+    if(nombre){ rellenarCampoNombre(nombre); document.getElementById('inputTurno').value = turno || ''; }
+    let aviso = ''; try{ aviso = localStorage.getItem('avisoIngreso') || ''; }catch(e){}
+    const av = document.getElementById('avisoIngreso');
+    av.textContent = aviso || (nombre ? '🔒 Ingresa tu PIN para continuar.' : ''); av.style.display = av.textContent ? 'block' : 'none';
+    actualizarFilaPin(); refrescarNombresTecnicos();
+    document.getElementById('onboarding').style.display = 'block';
+    document.getElementById('formSection').style.display = 'none';
+    document.getElementById('accesoProgramacion').style.display = 'none';
+    document.getElementById('comparativoTurno').style.display = 'none';
+  }
+  actualizarEstadoEnvio();
+}
+function rellenarCampoNombre(nombreActual){
+  const select = document.getElementById('inputNombre');
+  const opciones = Array.from(select.options).map(o=>o.value);
+  select.value = (nombreActual && opciones.includes(nombreActual)) ? nombreActual : '';
+}
+function obtenerNombreSeleccionado(){
+  const select = document.getElementById('inputNombre').value;
+  if(select === 'Otro') return document.getElementById('inputNombreOtro').value.trim();
+  return select.trim();
+}
+document.getElementById('inputNombre').addEventListener('change', (e)=>{
+  document.getElementById('inputNombreOtro').style.display = e.target.value === 'Otro' ? 'block' : 'none';
+});
+document.getElementById('inputNombre').addEventListener('change', actualizarFilaPin);
+document.getElementById('btnGuardarNombre').addEventListener('click', async ()=>{
+  const btn = document.getElementById('btnGuardarNombre'), err = document.getElementById('errIngreso');
+  err.textContent = '';
+  let val = obtenerNombreSeleccionado();
+  const turno = document.getElementById('inputTurno').value;
+  if(!val || !turno){ err.textContent = 'Elige tu nombre y tu turno.'; return; }
+  if(!getSheetsUrl()){
+    const url = document.getElementById('inputSheetsUrl').value.trim();
+    if(url) guardarSheetsUrl(url);
+  }
+  if(!getSheetsUrl()){ err.textContent = 'Falta la URL de la hoja (te la da tu planificador).'; return; }
+  const s = getSesion();
+  const mismaSesion = sesionVigente() && s && s.nombre === val;
+  if(!mismaSesion){
+    const pin = (document.getElementById('inputPin').value || '').trim();
+    if(!/^\d{4,6}$/.test(pin)){ err.textContent = 'Escribe tu PIN de 4 dígitos.'; return; }
+    btn.disabled = true; btn.textContent = 'Verificando…';
+    let d = null, fallo = '';
+    for(let intento = 1; intento <= 3 && !d; intento++){   // hasta 3 intentos: la hoja de Google a veces tarda o responde mal una vez
+      try{
+        const ctl = new AbortController(), t = setTimeout(()=>ctl.abort(), 25000);
+        const resp = await fetch(getSheetsUrl(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({accion:'login', app:'tecnico', usuario:val, pin:pin, turno:turno}), signal: ctl.signal});
+        clearTimeout(t);
+        const txt = await resp.text();
+        let j = null; try{ j = JSON.parse(txt); }catch(e){ j = null; }
+        if(!j){ fallo = 'url'; }
+        else if(j.reintentar){ fallo = 'ocupada'; }
+        else d = j;
+      }catch(e){ fallo = 'red'; }
+      if(!d && intento < 3) await new Promise(r=>setTimeout(r, 1500));
+    }
+    if(!d){
+      err.textContent = fallo === 'url' ? 'La hoja no respondió como se esperaba. Revisa que la URL sea la correcta (termina en /exec) o avisa a tu jefe.'
+        : (fallo === 'ocupada' ? 'La hoja está ocupada. Espera unos segundos y toca otra vez.' : 'No se pudo conectar. Revisa tu señal o prueba con datos móviles y toca otra vez.');
+      btn.disabled = false; btn.textContent = 'Guardar y continuar'; return;
+    }
+    if(!d.ok){
+      err.textContent = (d.rechazado && /Datos incompletos/.test(d.error || '')) ? 'La hoja todavía no tiene la versión con PIN. Avisa a tu jefe.' : (d.error || 'No se pudo ingresar.');
+      btn.disabled = false; btn.textContent = 'Guardar y continuar'; return;
+    }
+    guardarSesion({token:d.token, exp:d.exp, nombre:d.nombre}); val = d.nombre;
+    try{ localStorage.removeItem('avisoIngreso'); }catch(e){}
+    btn.disabled = false; btn.textContent = 'Guardar y continuar'; document.getElementById('inputPin').value = '';
+
+  }
+  localStorage.setItem('nombreTecnico', val);
+  localStorage.setItem('turnoTecnico', turno);
+  mostrarOnboardingSiHaceFalta();
+  intentarVaciarCola(); enviarLatido();
+});
+document.getElementById('cambiarPin').addEventListener('click', ()=>window.abrirCambioPin());
+document.getElementById('cerrarSesion').addEventListener('click', ()=>{
+  try{ window.__borrarRespaldoEstado(); }catch(e){}
+  const n = getCola().length;
+  if(n > 0 && !confirm('Tienes ' + n + ' reporte(s) sin enviar. Seguirán guardados en el celular y se enviarán cuando vuelvas a ingresar. ¿Cerrar sesión?')) return;
+  borrarSesion();
+  mostrarOnboardingSiHaceFalta();
+});
+document.getElementById('cambiarNombre').addEventListener('click', ()=>{
+  rellenarCampoNombre(getNombreTecnico());
+  document.getElementById('inputTurno').value = getTurno();
+  actualizarCampoSheetsUrl();
+  document.getElementById('onboarding').style.display = 'block';
+  document.getElementById('formSection').style.display = 'none';
+});
+document.getElementById('cambiarTurno').addEventListener('click', ()=>{
+  rellenarCampoNombre(getNombreTecnico());
+  document.getElementById('inputTurno').value = getTurno();
+  actualizarCampoSheetsUrl();
+  document.getElementById('onboarding').style.display = 'block';
+  document.getElementById('formSection').style.display = 'none';
+});
+document.getElementById('cambiarSheetsUrl').addEventListener('click', ()=>{
+  if(getSheetsUrl()){
+    const ok = confirm('¿Seguro que quieres borrar la URL guardada de la hoja? Esto solo debería hacerse si estás reconfigurando el sistema. Después tendrás que ingresar la URL correcta de nuevo.');
+    if(!ok) return;
+    borrarSheetsUrl();
+  }
+  rellenarCampoNombre(getNombreTecnico());
+  document.getElementById('inputTurno').value = getTurno();
+  actualizarCampoSheetsUrl();
+  document.getElementById('onboarding').style.display = 'block';
+  document.getElementById('formSection').style.display = 'none';
+});
+mostrarOnboardingSiHaceFalta();
+
+// ---- Programación semanal ----
+let tareaEnCurso = null;
+
+document.getElementById('btnVerProgramacion').addEventListener('click', async ()=>{
+  if(!exigirSesion()) return;
+  document.getElementById('formSection').style.display = 'none';
+  document.getElementById('accesoProgramacion').style.display = 'none';
+  document.getElementById('panelProgramacion').style.display = 'block';
+  const cont = document.getElementById('listaMiProgramacion');
+  cont.innerHTML = '<div class="hint">Cargando...</div>';
+  const url = getSheetsUrl();
+  const nombre = getNombreTecnico().trim().toUpperCase();
+  try{
+    const [respProg, respRep, catRut] = await Promise.all([
+      fetch(url + '?tipo=programacion'),
+      fetch(url),
+      fetch(url + '?tipo=rutinas').then(r=>r.json()).catch(()=>({}))
+    ]);
+    const filas = await respProg.json();
+    const reportes = await respRep.json();
+    const catalogo = (catRut && Array.isArray(catRut.filas)) ? catRut.filas : [];
+
+    const mias = filas.filter(f=>String(f.tecnico||'').trim().toUpperCase() === nombre);
+    if(mias.length===0){
+      cont.innerHTML = '<div class="empty">No tienes tareas programadas por ahora.</div>';
+      return;
+    }
+
+    const misReps = reportes.filter(r=>String(r.tecnico||'').trim().toUpperCase()===nombre && r.detalle && r.detalle.tareaId);
+    const idsCompletados = new Set(misReps.map(r=>r.detalle.tareaId));
+    // Rutinas: avance = máquinas distintas ya reportadas (enviadas o en cola de este celular) / máquinas del catálogo
+    const colaLocal = getCola().filter(r=>r.detalle && r.detalle.tareaId);
+    const esRutina = t => String(t.tipo||'').toLowerCase() === 'rutina';
+    const avanceRutina = t => {
+      const items = catalogo.filter(c=>window.normRutina(c.rutina) === window.normRutina(t.tarea));
+      const hechas = new Set(misReps.concat(colaLocal).filter(r=>r.detalle.tareaId===t.id).map(r=>window.normRutina(r.maquina)));
+      const n = items.filter(c=>hechas.has(window.normRutina(c.maquina))).length;
+      return { items, hechas, n, total: items.length, pct: items.length ? Math.round(n/items.length*100) : 0 };
+    };
+    const avances = {}; mias.forEach(t=>{ if(esRutina(t)) avances[t.id] = avanceRutina(t); });
+    const fraccion = t => esRutina(t) ? (avances[t.id].total ? avances[t.id].n/avances[t.id].total : 0) : (idsCompletados.has(t.id) ? 1 : 0);
+    const completadas = mias.reduce((a,t)=>a+fraccion(t), 0);
+    const pctCumpl = Math.round(completadas / mias.length * 100);
+
+    const resumenHtml = `
+      <div class="comp-card" style="margin-bottom:14px;">
+        <div class="comp-title">Cumplimiento de tu programación</div>
+        <div class="comp-nums">
+          <span class="big">${pctCumpl}%</span>
+          <span class="of">${Math.round(completadas*10)/10} de ${mias.length} tareas completadas</span>
+        </div>
+        <div class="comp-track"><div class="comp-fill" style="width:${pctCumpl}%"></div></div>
+      </div>`;
+
+    cont.innerHTML = resumenHtml + mias.map((t,i)=>{
+      if(esRutina(t)){
+        const a = avances[t.id];
+        if(!a.total) return `<div class="tarea-item"><div class="t-top">📋 RUTINA: ${t.tarea}</div><div class="t-meta">Esta rutina no está cargada en el catálogo. Avisa al planificador.</div></div>`;
+        return `
+      <div class="tarea-item">
+        <div class="t-top">📋 RUTINA: ${t.tarea} <span style="color:${a.pct===100?'var(--green)':'#B07A00'}; font-size:11px; font-weight:700;">${a.pct===100?'✓ Completada':a.pct+'% · '+a.n+' de '+a.total+' máquinas'}</span></div>
+        <div class="t-meta">${t.area||''}${t.fecha? ' · '+t.fecha:''}${a.total ? ' · ' + a.total + ' máquinas' : ''}</div>
+        <div class="comp-track" style="margin:6px 0;"><div class="comp-fill" style="width:${a.pct}%"></div></div>
+        <button type="button" data-r="${i}">${a.pct===100?'Ver checklist':(a.n?'Continuar rutina':'Abrir checklist')}</button>
+      </div>`;
+      }
+      const hecha = idsCompletados.has(t.id);
+      return `
+      <div class="tarea-item">
+        <div class="t-top">${t.maquina} ${hecha? '<span style="color:var(--green); font-size:11px; font-weight:600;">✓ Completada</span>':''}</div>
+        <div class="t-meta">${t.area}${t.familia? ' · '+t.familia:''} · ${t.tipo}${t.fecha? ' · '+t.fecha:''}<br>${t.tarea}</div>
+        ${hecha ? '' : `<button type="button" data-i="${i}">Iniciar y reportar</button>`}
+      </div>`;
+    }).join('');
+    cont.querySelectorAll('button[data-i]').forEach(btn=>{
+      btn.addEventListener('click', ()=> iniciarDesdeTarea(mias[parseInt(btn.dataset.i,10)]));
+    });
+    cont.querySelectorAll('button[data-r]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const t = mias[parseInt(btn.dataset.r,10)], a = avances[t.id];
+        window.abrirRutina(t, a.items, a.hechas, ()=>document.getElementById('btnVerProgramacion').click());
+      });
+    });
+  }catch(err){
+    cont.innerHTML = '<div class="empty">No se pudo cargar la programación.</div>';
+  }
+});
+document.getElementById('cerrarProgramacion').addEventListener('click', ()=>{
+  document.getElementById('panelProgramacion').style.display = 'none';
+  document.getElementById('accesoProgramacion').style.display = 'block';
+  document.getElementById('formSection').style.display = 'block';
+});
+
+function iniciarDesdeTarea(tarea){
+  tareaEnCurso = tarea.id;
+  document.getElementById('panelProgramacion').style.display = 'none';
+  document.getElementById('accesoProgramacion').style.display = 'block';
+  document.getElementById('formSection').style.display = 'block';
+
+  areaSel.value = tarea.area;
+  poblarFamilias();
+  if(tarea.familia){
+    familiaSel.value = tarea.familia;
+  }
+  poblarMaquinas();
+  maquinaSel.value = tarea.maquina;
+  maquinaBusqueda.value = tarea.maquina;
+  maquinaManual.value = tarea.maquina;
+  actualizarFallasComunes();
+
+  const tipoBtn = document.querySelector(`#tipoSeg button[data-v="${tarea.tipo}"]`) || document.querySelector('#tipoSeg button[data-v="correctivo"]');
+  tipoBtn.click();
+
+  if(tarea.tipo==='correctivo'){
+    document.getElementById('problema').value = tarea.tarea;
+  } else if(tarea.tipo==='novedad'){
+    document.getElementById('descripcionNovedad').value = tarea.tarea;
+  } else {
+    document.getElementById('trabajoRealizado').value = tarea.tarea;
+  }
+
+  document.getElementById('formSection').scrollIntoView({behavior:'smooth'});
+}
+
+function getCola(){
+  try{ return JSON.parse(localStorage.getItem('colaReportes') || '[]'); }catch(e){ return []; }
+}
+function guardarCola(cola){
+  localStorage.setItem('colaReportes', JSON.stringify(cola));
+}
+// Revisa que el reporte tenga todo lo básico ANTES de enviarlo a la hoja.
+// Devuelve null si está bien, o un texto con lo que falta.
+const TIPOS_VALIDOS = ['correctivo','preventivo','inspeccion','otro','novedad'];
+function validarReporte(r){
+  if(!r || typeof r !== 'object') return 'reporte vacío';
+  if(!r.id) return 'falta el identificador';
+  if(!r.fecha || isNaN(new Date(r.fecha).getTime())) return 'falta la fecha';
+  if(!r.tecnico || r.tecnico === 'Sin nombre') return 'falta el nombre del técnico';
+  if(!r.turno) return 'falta el turno';
+  if(!r.area) return 'falta el área';
+  if(!r.familia) return 'falta la familia';
+  if(!r.maquina) return 'falta la máquina';
+  if(TIPOS_VALIDOS.indexOf(r.tipo) === -1) return 'falta el tipo de reporte';
+  const d = r.detalle || {};
+  if(r.tipo === 'correctivo' && !d.problema && d.rolEquipo !== 'apoyo') return 'falta describir el problema';
+  if(r.tipo === 'novedad' && !d.novedad) return 'falta describir la novedad';
+  if((r.tipo === 'preventivo' || r.tipo === 'inspeccion' || r.tipo === 'otro') && !d.trabajo) return 'falta describir el trabajo';
+  return null;
+}
+// Reportes que no pasan la revisión se apartan aquí (no se envían a la hoja ni se pierden).
+function apartarInvalido(reporte, motivo){
+  try{
+    const lista = JSON.parse(localStorage.getItem('colaInvalidos') || '[]');
+    lista.push({ reporte, motivo, apartadoEn: new Date().toISOString() });
+    localStorage.setItem('colaInvalidos', JSON.stringify(lista));
+  }catch(e){}
+}
+// Devuelve { estado: 'ok' | 'rechazado' | 'reintentar', recibido }.
+//  ok         = la hoja lo guardó (recibido = hora en que lo registró el servidor)
+//  rechazado  = la hoja lo rechazó por datos incompletos
+//  reintentar = sin conexión o error: sigue guardado en el celular
+async function enviarASheets(reporte){
+  const url = getSheetsUrl();
+  if(!url || !sesionVigente()) return { estado: 'reintentar' };
+  try{
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(reporte)
+    });
+    if(!resp.ok) return { estado: 'reintentar' };
+    const data = await resp.json().catch(()=>null);
+    if(data && data.ok === false) return { estado: data.rechazado ? 'rechazado' : 'reintentar' };
+    // La hoja contesta cuántas fotos guardó. Si el reporte llevaba foto y no se guardó (script viejo o sin permiso de Drive), se avisa.
+    let fotosFallo = '';
+    if(reporte.fotos && reporte.fotos.length && !(data && data.fotosGuardadas > 0)){
+      fotosFallo = (data && data.fotosRecibidas === undefined) ? 'La hoja todavía tiene la versión anterior del sistema (no recibe fotos).' : ('Drive no guardó la foto' + (data && data.fotosError ? ': ' + data.fotosError : '.'));
+    }
+    return { estado: 'ok', recibido: (data && data.recibido) || new Date().toISOString(), fotosFallo };
+  }catch(e){
+    return { estado: 'reintentar' };
+  }
+}
+async function encolarYEnviar(reporte){
+  const motivo = validarReporte(reporte);
+  if(motivo){ throw new Error('Reporte incompleto: ' + motivo); }
+  const cola = getCola();
+  cola.push(reporte);
+  try{ guardarCola(cola); }
+  catch(e){
+    // Memoria del celular llena: se guarda el reporte sin las fotos antes que perderlo.
+    if(reporte.fotos){ delete reporte.fotos; reporte.fotoOmitida = true; cola[cola.length-1] = reporte; guardarCola(cola); }
+    else throw e;
+  }
+  await intentarVaciarCola();
+}
+let vaciandoCola = false;
+let fallaFotoReciente = '';   // texto si el último envío llegó sin la foto
+async function intentarVaciarCola(){
+  if(!getSheetsUrl() || !sesionVigente() || vaciandoCola) return;
+  vaciandoCola = true;
+  try{
+    let cola = getCola();
+    if(cola.length===0) return;
+    const restante = [];
+    for(const rep of cola){
+      // Reportes viejos o dañados que quedaron en el celular: no se mandan a la hoja.
+      const motivo = validarReporte(rep);
+      if(motivo){ apartarInvalido(rep, motivo); continue; }
+      const res = await enviarASheets(rep);
+      if(res.estado === 'reintentar') restante.push(rep);
+      else if(res.estado === 'rechazado') apartarInvalido(rep, 'rechazado por la hoja');
+      else { try{ localStorage.setItem('ultimoEnvioOk', res.recibido); }catch(e){} if(res.fotosFallo) fallaFotoReciente = res.fotosFallo; }
+    }
+    // Si el técnico guardó otro reporte mientras se enviaban estos, no lo pisamos.
+    const procesados = new Set(cola.map(r=>r.id));
+    const nuevos = getCola().filter(r=>!procesados.has(r.id));
+    guardarCola(restante.concat(nuevos));
+  } finally {
+    vaciandoCola = false;
+    actualizarEstadoEnvio();
+    if(getTurnoActivo()) refrescarTurnoUI();
+  }
+}
+// Al volver a la app (por ejemplo desde WhatsApp o tras bloquear el celular) se actualiza el total del turno.
+document.addEventListener('visibilitychange', ()=>{
+  if(document.visibilityState === 'visible' && getNombreTecnico() && getTurno()){ cerrarTurnoOlvidado(); intentarVaciarCola(); refrescarTurnoUI(); }
+});
+
+// ---- Aviso permanente del estado de envío (para que nunca quede duda de si el reporte llegó) ----
+function horaCorta(iso){
+  const d = new Date(iso);
+  if(!iso || isNaN(d.getTime())) return '--:--';
+  return d.toLocaleTimeString('es-EC', {hour:'2-digit', minute:'2-digit'});
+}
+function actualizarEstadoEnvio(){
+  const el = document.getElementById('estadoEnvio');
+  if(!el) return;
+  if(!getNombreTecnico() || !getTurno()){ el.style.display = 'none'; return; }
+  const n = getCola().length;
+  let html, bg, color, borde;
+  if(getSheetsUrl() && !sesionVigente()){
+    el.innerHTML = '🔒 <b>Tu sesión terminó.</b> Tus reportes siguen guardados en este celular' + (n > 0 ? ' (' + n + ' sin enviar)' : '') + ' y se enviarán cuando ingreses con tu PIN. <button type="button" id="btnIngresarPin" style="margin-left:6px; background:#7A5200; color:#fff; border:none; border-radius:6px; padding:5px 10px; font-size:12px; font-weight:700;">Ingresar</button>';
+    el.style.background = '#FFF4DC'; el.style.color = '#7A5200'; el.style.border = '1px solid #E0B04A'; el.style.display = 'block';
+    const bi = document.getElementById('btnIngresarPin'); if(bi) bi.onclick = ()=>mostrarOnboardingSiHaceFalta();
+    return;
+  }
+  if(!getSheetsUrl()){
+    html = '⚠ <b>Este celular NO está enviando reportes.</b> Falta conectar la hoja, por eso tus reportes no llegan al planificador. Pídele la URL a tu jefe y toca "(configurar)" arriba.';
+    bg = 'var(--red-dim)'; color = 'var(--red)'; borde = 'var(--red)';
+  } else if(n > 0){
+    html = '⏳ <b>' + n + ' reporte' + (n>1?'s':'') + ' sin enviar.</b> Quedó' + (n>1?'aron':'') + ' guardado' + (n>1?'s':'') + ' en este celular y se enviará' + (n>1?'n':'') + ' solo cuando haya señal. <button type="button" id="btnReintentar" style="margin-left:6px; background:#7A5200; color:#fff; border:none; border-radius:6px; padding:5px 10px; font-size:12px; font-weight:700;">Enviar ahora</button>';
+    bg = '#FFF4DC'; color = '#7A5200'; borde = '#E0B04A';
+  } else {
+    const ult = localStorage.getItem('ultimoEnvioOk');
+    html = '✔ <b>Todo enviado.</b>' + (ult ? ' Último reporte recibido por el sistema a las ' + horaCorta(ult) + '.' : '');
+    bg = 'var(--green-dim)'; color = 'var(--green)'; borde = 'var(--green)';
+  }
+  el.innerHTML = html;
+  el.style.background = bg; el.style.color = color; el.style.border = '1px solid ' + borde;
+  el.style.display = 'block';
+  const b = document.getElementById('btnReintentar');
+  if(b) b.onclick = async ()=>{ b.disabled = true; b.textContent = 'Enviando…'; await intentarVaciarCola(); resultadoDeCola(); };
+}
+
+// ---- Latido: el celular avisa al sistema que está activo y cuántos reportes tiene sin enviar ----
+// Se hace con GET para que, si la hoja aún no tiene la versión nueva del script, no se cree ninguna fila.
+const VERSION_APP = '2026-12-17-acceso-simple';
+let latidoNoSoportadoHasta = 0;
+async function enviarLatido(){
+  const url = getSheetsUrl(), tecnico = getNombreTecnico();
+  if(!url || !tecnico || !sesionVigente() || navigator.onLine === false || Date.now() < latidoNoSoportadoHasta) return;
+  let apartados = 0;
+  try{ apartados = JSON.parse(localStorage.getItem('colaInvalidos') || '[]').length; }catch(e){}
+  const q = new URLSearchParams({
+    tipo: 'latido', tecnico: tecnico, turno: getTurno(), pendientes: String(getCola().length),
+    apartados: String(apartados), ultimoEnvioOk: localStorage.getItem('ultimoEnvioOk') || '', version: VERSION_APP
+  });
+  try{
+    const resp = await fetch(url + (url.indexOf('?') === -1 ? '?' : '&') + q.toString());
+    const data = await resp.json().catch(()=>null);
+    // Si la hoja todavía no tiene el script nuevo, responde otra cosa: no insistimos por 1 hora.
+    if(!data || data.latidoSoportado !== true) latidoNoSoportadoHasta = Date.now() + 3600000;
+  }catch(e){}
+}
+
+window.addEventListener('online', ()=>{ intentarVaciarCola(); enviarLatido(); });
+window.addEventListener('offline', actualizarEstadoEnvio);
+intentarVaciarCola();
+setInterval(intentarVaciarCola, 15000);
+setInterval(actualizarEstadoEnvio, 5000);
+setTimeout(enviarLatido, 3000);
+setInterval(enviarLatido, 60000);
+
+async function storageSet(key, value){
+  if(window.storage){
+    try{ const r = await window.storage.set(key, value, true); if(r) return r; }catch(e){}
+  }
+  try{ localStorage.setItem(key, value); return {key, value}; }catch(e){ return null; }
+}
+
+let tipo = 'correctivo';
+let rolEquipo = 'solo';
+const equipoElegido = new Set();
+const areaSel = document.getElementById('area');
+const familiaSel = document.getElementById('familia');
+const maquinaSel = document.getElementById('maquina');
+const maquinaBusqueda = document.getElementById('maquinaBusqueda');
+const maquinaLista = document.getElementById('maquinaLista');
+const maquinaManual = document.getElementById('maquinaManual');
+let opcionesMaquina = [];
+
+// Áreas sin lista de máquinas: el técnico escribe el equipo/actividad a mano y registra solo el tiempo.
+const AREAS_MANUALES = ['MANTENIMIENTO', 'VARIOS PLANTA'];
+function activarModoVarios(activar){
+  document.getElementById('hintVarios').style.display = activar ? 'block' : 'none';
+  document.getElementById('filaFamilia').style.display = activar ? 'none' : 'block';
+  document.getElementById('maquinaCombo').style.display = activar ? 'none' : 'block';
+  maquinaManual.style.display = activar ? 'block' : 'none';
+  document.getElementById('tipoSeg').style.display = activar ? 'none' : 'flex';
+  maquinaManual.value = '';
+  maquinaSel.value = '';
+  if(activar){
+    familiaSel.innerHTML = '<option value="' + areaSel.value + '" selected>' + areaSel.value + '</option>';
+    tipo = 'otro';
+    document.querySelectorAll('#tipoSeg button').forEach(x=>x.classList.remove('on'));
+    document.querySelector('#tipoSeg button[data-v="otro"]').classList.add('on');
+    document.getElementById('bloqueCorrectivo').style.display = 'none';
+    document.getElementById('bloquePreventivo').style.display = 'block';
+    document.getElementById('bloqueNovedad').style.display = 'none';
+  } else {
+    tipo = 'correctivo';
+    document.querySelectorAll('#tipoSeg button').forEach(x=>x.classList.remove('on'));
+    document.querySelector('#tipoSeg button[data-v="correctivo"]').classList.add('on');
+    document.getElementById('bloqueCorrectivo').style.display = 'block';
+    document.getElementById('bloquePreventivo').style.display = 'none';
+    document.getElementById('bloqueNovedad').style.display = 'none';
+  }
+  if(typeof aplicarVisibilidadTipo === 'function') aplicarVisibilidadTipo();
+}
+maquinaManual.addEventListener('input', ()=>{
+  maquinaSel.value = maquinaManual.value.trim().toUpperCase();
+});
+
+function poblarFamilias(){
+  if(AREAS_MANUALES.indexOf(areaSel.value) !== -1){
+    activarModoVarios(true);
+    opcionesMaquina = [];
+    return;
+  }
+  activarModoVarios(false);
+  const familias = datosPlanta[areaSel.value];
+  if(!familias){
+    familiaSel.innerHTML = '<option value="" disabled selected>Primero selecciona un área</option>';
+    poblarMaquinas();
+    return;
+  }
+  familiaSel.innerHTML = '<option value="" disabled selected>Selecciona una familia</option>'
+    + Object.keys(familias).map(f=>`<option>${f}</option>`).join('');
+  poblarMaquinas();
+}
+
+function poblarMaquinas(){
+  const familias = datosPlanta[areaSel.value];
+  const lista = familias ? familias[familiaSel.value] : null;
+  maquinaSel.value = '';
+  if(!lista){
+    opcionesMaquina = [];
+    maquinaBusqueda.value = '';
+    maquinaBusqueda.placeholder = 'Primero selecciona una familia';
+    maquinaBusqueda.disabled = true;
+    return;
+  }
+  opcionesMaquina = lista.slice().sort((a,b)=>a.localeCompare(b, 'es'));
+  maquinaBusqueda.disabled = false;
+  maquinaBusqueda.value = '';
+  maquinaBusqueda.placeholder = 'Escribe para buscar...';
+}
+
+// ---- Catálogo de equipos desde la hoja (lo administra el planificador). Si no hay señal o la hoja está vacía, se usa el último guardado o el que trae la app. ----
+let catalogoRev = null;
+function reconstruirAreas(){
+  const ph = areaSel.options[0];
+  const actuales = Array.from(areaSel.options).slice(1).map(o => o.value || o.text);
+  const nuevas = Object.keys(datosPlanta).filter(a => actuales.indexOf(a) === -1 && AREAS_MANUALES.indexOf(a) === -1).sort((x, y) => x.localeCompare(y, 'es'));
+  const orden = actuales.filter(a => datosPlanta[a]).concat(nuevas, AREAS_MANUALES);
+  const sel = areaSel.value;
+  areaSel.innerHTML = '';
+  areaSel.appendChild(ph);
+  orden.forEach(a => { const o = document.createElement('option'); o.textContent = a; areaSel.appendChild(o); });
+  if(sel && orden.indexOf(sel) !== -1) areaSel.value = sel;
+}
+function aplicarCatalogo(cat){
+  if(!cat || typeof cat !== 'object' || Object.keys(cat).length === 0) return;
+  datosPlanta = cat;
+  reconstruirAreas();
+  // Si ya hay un área elegida, se refrescan sus familias y equipos sin borrar lo que el técnico ya escogió.
+  const fam = datosPlanta[areaSel.value];
+  if(fam && AREAS_MANUALES.indexOf(areaSel.value) === -1){
+    const fSel = familiaSel.value;
+    familiaSel.innerHTML = '<option value="" disabled' + (fam[fSel] ? '' : ' selected') + '>Selecciona una familia</option>' + Object.keys(fam).map(f => '<option' + (f === fSel ? ' selected' : '') + '>' + f.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</option>').join('');
+    if(fam[fSel]) opcionesMaquina = fam[fSel].slice().sort((a, b) => a.localeCompare(b, 'es'));
+  }
+}
+try{
+  const c = JSON.parse(localStorage.getItem('catalogoEquipos') || 'null');
+  if(c && c.cat){ aplicarCatalogo(c.cat); catalogoRev = c.rev; }
+}catch(e){}
+async function cargarCatalogoHoja(){
+  try{
+    const base = getSheetsUrl();
+    if(!base || !sesionVigente()) return;
+    const r = await fetch(base + (base.indexOf('?') === -1 ? '?' : '&') + 'tipo=equipos&_=' + Date.now(), {cache:'no-store'});
+    const d = await r.json();
+    if(!d || !d.ok || d.vacio || !d.catalogo || d.rev === catalogoRev) return;
+    aplicarCatalogo(d.catalogo); catalogoRev = d.rev;
+    try{ localStorage.setItem('catalogoEquipos', JSON.stringify({rev:d.rev, cat:d.catalogo})); }catch(e){}
+  }catch(e){}
+}
+setTimeout(cargarCatalogoHoja, 1500);
+setInterval(cargarCatalogoHoja, 15 * 60 * 1000);
+document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'visible') cargarCatalogoHoja(); });
+
+function renderListaMaquinas(filtro){
+  const texto = (filtro||'').trim().toUpperCase();
+  const filtradas = texto ? opcionesMaquina.filter(m=>m.toUpperCase().includes(texto)) : opcionesMaquina;
+  if(filtradas.length===0){
+    maquinaLista.innerHTML = '<div class="combo-empty">Sin resultados</div>';
+  } else {
+    maquinaLista.innerHTML = filtradas.map(m=>`<div class="combo-item" data-v="${m}">${m}</div>`).join('');
+  }
+  maquinaLista.classList.add('open');
+}
+
+maquinaBusqueda.addEventListener('focus', ()=>{
+  if(opcionesMaquina.length===0) return;
+  renderListaMaquinas(maquinaBusqueda.value);
+});
+maquinaBusqueda.addEventListener('input', ()=>{
+  maquinaSel.value = '';
+  renderListaMaquinas(maquinaBusqueda.value);
+});
+maquinaLista.addEventListener('mousedown', (e)=>{
+  const item = e.target.closest('.combo-item[data-v]');
+  if(!item) return;
+  maquinaBusqueda.value = item.dataset.v;
+  maquinaSel.value = item.dataset.v;
+  maquinaLista.classList.remove('open');
+  maquinaSel.dispatchEvent(new Event('change'));
+});
+document.addEventListener('click', (e)=>{
+  if(!document.getElementById('maquinaCombo').contains(e.target)){
+    maquinaLista.classList.remove('open');
+  }
+});
+
+areaSel.addEventListener('change', poblarFamilias);
+familiaSel.addEventListener('change', poblarMaquinas);
+maquinaSel.addEventListener('change', actualizarFallasComunes);
+poblarFamilias();
+
+function actualizarFallasComunes(){
+  const box = document.getElementById('fallasComunesBox');
+  const chipsEl = document.getElementById('fallasComunesChips');
+  const fallas = getFallasComunes(maquinaSel.value);
+  if(!fallas){ box.style.display = 'none'; chipsEl.innerHTML = ''; return; }
+  chipsEl.innerHTML = fallas.map(f=>`<button type="button" class="chip">${f}</button>`).join('');
+  chipsEl.querySelectorAll('.chip').forEach(chip=>{
+    chip.addEventListener('click', ()=>{
+      const problemaEl = document.getElementById('problema');
+      chipsEl.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+      chip.classList.add('on');
+      problemaEl.value = chip.textContent;
+    });
+  });
+  box.style.display = 'block';
+}
+
+// ---- Trabajo en equipo: un solo responsable reporta la parada; los apoyos reportan solo su tiempo ----
+function companerosDisponibles(){
+  const yo = normNombre(getNombreTecnico());
+  return Array.from(document.querySelectorAll('#inputNombre option')).map(o=>o.value).filter(v=>v && v!=='Otro' && normNombre(v)!==yo);
+}
+function poblarEquipo(){
+  const lista = companerosDisponibles();
+  document.getElementById('equipoChips').innerHTML = '';
+  lista.forEach(n=>{
+    const c = document.createElement('button'); c.type='button'; c.className='chip' + (equipoElegido.has(n)?' on':''); c.textContent = n;
+    c.addEventListener('click', ()=>{ if(equipoElegido.has(n)) equipoElegido.delete(n); else equipoElegido.add(n); c.classList.toggle('on'); });
+    document.getElementById('equipoChips').appendChild(c);
+  });
+  const sel = document.getElementById('selResponsable'); const act = sel.value;
+  sel.innerHTML = '<option value="" disabled selected>¿Quién es el responsable que reporta la parada?</option>' + lista.map(n=>'<option>'+n+'</option>').join('');
+  if(act && lista.indexOf(act) !== -1) sel.value = act;
+}
+function aplicarVisibilidadTipo(){
+  const apoyo = rolEquipo==='apoyo' && tipo!=='novedad';
+  document.getElementById('bloqueEquipo').style.display = tipo==='novedad' ? 'none' : 'block';
+  document.getElementById('equipoResp').style.display = (rolEquipo==='responsable' && tipo!=='novedad') ? 'block' : 'none';
+  document.getElementById('equipoApoyo').style.display = apoyo ? 'block' : 'none';
+  document.getElementById('bloqueCorrectivo').style.display = (tipo==='correctivo' && !apoyo) ? 'block':'none';
+  document.getElementById('bloquePreventivo').style.display = (tipo==='preventivo'||tipo==='inspeccion'||tipo==='otro'||apoyo) ? 'block':'none';
+  document.getElementById('bloqueNovedad').style.display = tipo==='novedad' ? 'block':'none';
+}
+document.querySelectorAll('#rolSeg button').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    document.querySelectorAll('#rolSeg button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); rolEquipo = b.dataset.v; poblarEquipo(); aplicarVisibilidadTipo();
+  });
+});
+document.querySelectorAll('#tipoSeg button').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    document.querySelectorAll('#tipoSeg button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    tipo = b.dataset.v;
+    aplicarVisibilidadTipo();
+  });
+});
+poblarEquipo(); aplicarVisibilidadTipo();
+
+let falla = 'electrica';
+document.querySelectorAll('#fallaSeg button').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    b.parentElement.querySelectorAll('button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    falla = b.dataset.v;
+  });
+});
+
+let origen = 'operacion';
+document.querySelectorAll('#origenSeg button').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    b.parentElement.querySelectorAll('button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    origen = b.dataset.v;
+  });
+});
+
+let prioridad = 'baja';
+document.querySelectorAll('#prioridadSeg button').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    b.parentElement.querySelectorAll('button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    prioridad = b.dataset.v;
+  });
+});
+
+function pad2(n){ return String(n).padStart(2,'0'); }
+function setupTimepicker(root){
+  const input = document.getElementById(root.dataset.input);
+  let h = null, m = null;
+  function render(){
+    root.querySelector('[data-unit="h"].tp-val').textContent = h===null ? '--' : pad2(h);
+    root.querySelector('[data-unit="m"].tp-val').textContent = m===null ? '--' : pad2(m);
+  }
+  function commit(){
+    if(h===null || m===null) return;
+    input.value = pad2(h)+':'+pad2(m);
+    input.dispatchEvent(new Event('input'));
+  }
+  root.querySelectorAll('.tp-step').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const unit = btn.dataset.unit;
+      const dir = parseInt(btn.dataset.dir,10);
+      if(unit==='h'){
+        h = h===null ? (dir>0?0:23) : (h+dir+24)%24;
+      } else {
+        const step = 5;
+        m = m===null ? (dir>0?0:55) : (m+dir*step+60)%60;
+      }
+      render(); commit();
+    });
+  });
+  root.querySelector('.tp-now').addEventListener('click', ()=>{
+    const now = new Date();
+    h = now.getHours(); m = now.getMinutes();
+    render(); commit();
+  });
+  root.tpReset = ()=>{ h=null; m=null; input.value=''; render(); };
+  render();
+}
+document.querySelectorAll('.timepicker').forEach(setupTimepicker);
+
+function setupDurpicker(root){
+  const input = document.getElementById(root.dataset.input);
+  const valEl = root.querySelector('.dv');
+  let val = 0;
+  const eq = document.createElement('div'); eq.className = 'dur-eq'; root.appendChild(eq);
+  function equivalencia(){
+    eq.textContent = val >= 60 ? '= ' + fmtMin(val) : '';
+    eq.style.color = val > 720 ? 'var(--red)' : 'var(--text-dim)';
+    if(val > 720) eq.textContent += ' ⚠ ¿Seguro? Son minutos, no horas';
+  }
+  function render(){ valEl.value = val > 0 ? val : ''; equivalencia(); }   // en blanco hasta que el técnico escriba
+  function commit(){ input.value = val; input.dispatchEvent(new Event('input')); }
+  valEl.addEventListener('input', ()=>{
+    val = Math.max(0, parseInt(valEl.value,10) || 0);
+    equivalencia();
+    commit();
+  });
+  root.tpReset = ()=>{ val = 0; render(); input.value = ''; };
+  render();
+}
+document.querySelectorAll('.durpicker').forEach(setupDurpicker);
+
+// Las fotos se reducen en el celular (lado mayor 1100 px, JPEG) para que se envíen rápido aunque la señal sea mala.
+const fotosAdjuntas = { foto1: null, foto2: null };
+function comprimirImagen(file, maxLado, calidad){
+  return new Promise((ok, fallo)=>{
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = ()=>{
+      const k = Math.min(1, maxLado / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', calidad));
+    };
+    img.onerror = ()=>{ URL.revokeObjectURL(url); fallo(new Error('imagen')); };
+    img.src = url;
+  });
+}
+function wireFotoInput(inputId, boxId){
+  document.getElementById(inputId).addEventListener('change', async function(){
+    const file = this.files[0]; if(!file) return;
+    let data = null;
+    try{ data = await comprimirImagen(file, 1100, 0.65); }catch(e){}
+    if(!data){ mostrarError('No se pudo leer la foto. Toma otra foto o continúa sin ella.'); return; }
+    fotosAdjuntas[inputId] = data;
+    const box = document.getElementById(boxId);
+    box.innerHTML = `<img src="${data}"><input type="file" accept="image/*" capture="environment" id="${inputId}">`;
+    wireFotoInput(inputId, boxId);
+  });
+}
+wireFotoInput('foto1','pbox1');
+wireFotoInput('foto2','pbox2');
+function limpiarFotos(){
+  fotosAdjuntas.foto1 = null; fotosAdjuntas.foto2 = null;
+  document.getElementById('pbox1').innerHTML = '<span>+</span><input type="file" accept="image/*" capture="environment" id="foto1">';
+  document.getElementById('pbox2').innerHTML = '<span>+</span><input type="file" accept="image/*" capture="environment" id="foto2">';
+  wireFotoInput('foto1','pbox1');
+  wireFotoInput('foto2','pbox2');
+}
+
+
+// Aviso de trabajo repetido: mismo equipo y tipo en el turno con descripción parecida (o a la misma hora).
+function textoParaComparar(s){ return new Set(normNombre(s).split(/[^A-Z0-9]+/).filter(w=>w.length>3)); }
+function buscarReporteSimilar(maquina, tipo, descripcion, horaIso){
+  const t = getTurnoActivo(); if(!t || !t.items) return null;
+  const nuevo = textoParaComparar(descripcion);
+  for(let i=t.items.length-1;i>=0;i--){
+    const it = t.items[i];
+    if(it.maquina !== maquina || it.tipo !== tipo) continue;
+    const viejo = textoParaComparar(it.desc);
+    let comunes = 0; nuevo.forEach(w=>{ if(viejo.has(w)) comunes++; });
+    const sim = (nuevo.size && viejo.size) ? comunes / Math.min(nuevo.size, viejo.size) : 0;
+    const mismaHora = it.horaTrabajo && horaIso && Math.abs(new Date(it.horaTrabajo) - new Date(horaIso)) < 15*60000;
+    if(sim >= 0.5 || mismaHora) return it;
+  }
+  return null;
+}
+function confirmarRepetido(it){
+  return new Promise(res=>{
+    clearTimeout(resTimer);
+    document.getElementById('resCaja').className = 'res-caja mal';
+    document.getElementById('resIcono').textContent = '⚠';
+    document.getElementById('resTitulo').textContent = 'ESTE TRABAJO YA FUE REPORTADO';
+    const hora = it.horaTrabajo ? new Date(it.horaTrabajo).toLocaleTimeString('es-EC',{hour:'2-digit',minute:'2-digit'}) : '';
+    document.getElementById('resTexto').textContent = 'En este turno ya reportaste en ' + it.maquina + (hora ? ' (terminado a las ' + hora + ')' : '') + ': «' + (it.desc||'') + '».\n\nSi es el mismo trabajo, NO lo guardes otra vez: se duplicaría el tiempo y la parada. Guárdalo solo si es un trabajo distinto.';
+    const cont = document.getElementById('resBtns'); cont.innerHTML = '';
+    const fin = v=>{ document.getElementById('resFondo').classList.remove('show'); res(v); };
+    const a = document.createElement('button'); a.textContent = 'No guardar (ya está reportado)'; a.onclick = ()=>fin(false);
+    const b = document.createElement('button'); b.textContent = 'Es otro trabajo, guardar'; b.className = 'sec'; b.onclick = ()=>fin(true);
+    cont.appendChild(a); cont.appendChild(b);
+    document.getElementById('resFondo').classList.add('show');
+  });
+}
+// Protección contra doble toque: mientras se guarda un reporte, los toques repetidos en "Guardar" se ignoran.
+let guardandoReporte = false;
+document.getElementById('btnGuardar').addEventListener('click', e=>{
+  if(guardandoReporte){ e.stopImmediatePropagation(); e.preventDefault(); return; }
+  guardandoReporte = true; setTimeout(()=>{ guardandoReporte = false; }, 2500);
+}, true);
+document.getElementById('btnGuardar').addEventListener('click', async ()=>{
+  const errEl = document.getElementById('errMsg');
+  errEl.style.display='none';
+  if(!getTurnoActivo()){ mostrarError('Primero inicia tu turno: elige el turno en el que estás y toca "Iniciar turno".'); refrescarTurnoUI(); return; }
+  const area = areaSel.value;
+  const familia = familiaSel.value;
+  const maquina = maquinaSel.value;
+  if(!area){ mostrarError('Selecciona un área antes de guardar.'); return; }
+  if(!familia){ mostrarError('Selecciona una familia antes de guardar.'); return; }
+  if(!maquina){ mostrarError('Selecciona una máquina antes de guardar.'); return; }
+  let detalle = {};
+
+  let tipoGuardar = tipo;
+  if(rolEquipo==='apoyo' && tipo!=='novedad'){
+    // APOYO: solo su tiempo. No lleva parada ni falla (las reporta el responsable), así la parada no se duplica.
+    const resp = document.getElementById('selResponsable').value;
+    if(!resp){ mostrarError('Elige quién es el responsable que reporta la parada de este trabajo.'); return; }
+    const trabajo = document.getElementById('trabajoRealizado').value.trim();
+    if(!trabajo){ mostrarError('Describe qué hiciste tú en el trabajo antes de guardar.'); return; }
+    detalle = { trabajo: 'APOYO a ' + resp + ': ' + trabajo, duracionMin: parseInt(document.getElementById('tiempoEjecucion').value,10) || 0, rolEquipo: 'apoyo', responsable: resp, tipoOriginal: tipo };
+    if(detalle.duracionMin <= 0){ mostrarError('Registra tu tiempo de apoyo (mayor a 0 minutos) antes de guardar.'); return; }
+    if(detalle.duracionMin > 720){ mostrarError('El tiempo es mayor a 12 horas (' + detalle.duracionMin + ' min). Recuerda: se escribe en MINUTOS. Revísalo.'); return; }
+    tipoGuardar = 'otro';   // para que no cuente como parada ni como correctivo
+  } else if(tipo==='correctivo'){
+    const problema = document.getElementById('problema').value.trim();
+    if(!problema){ mostrarError('Describe el problema antes de guardar.'); return; }
+    detalle = {
+      falla,
+      origen,
+      problema,
+      causa: document.getElementById('causa').value.trim(),
+      solucion: document.getElementById('solucion').value.trim(),
+      tiempoParadaMin: parseInt(document.getElementById('tiempoParada').value,10) || 0,
+      tiempoReparacionMin: parseInt(document.getElementById('tiempoReparacion').value,10) || 0,
+      duracionMin: parseInt(document.getElementById('tiempoEjecucionCorrectivo').value,10) || 0
+    };
+    if(detalle.duracionMin <= 0){ mostrarError('Registra el tiempo de ejecución real (mayor a 0 minutos) antes de guardar.'); return; }
+    if(detalle.duracionMin > 720){ mostrarError('El tiempo de ejecución es mayor a 12 horas (' + detalle.duracionMin + ' min). Recuerda: se escribe en MINUTOS. Revísalo.'); return; }
+  } else if(tipo==='novedad'){
+    const novedad = document.getElementById('descripcionNovedad').value.trim();
+    if(!novedad){ mostrarError('Describe la novedad antes de guardar.'); return; }
+    detalle = { novedad, prioridad, atendida: false };
+  } else {
+    const trabajo = document.getElementById('trabajoRealizado').value.trim();
+    if(!trabajo){ mostrarError('Describe el trabajo realizado antes de guardar.'); return; }
+    detalle = {
+      trabajo,
+      duracionMin: parseInt(document.getElementById('tiempoEjecucion').value,10) || 0
+    };
+    if(detalle.duracionMin <= 0){ mostrarError('Registra el tiempo de ejecución (mayor a 0 minutos) antes de guardar.'); return; }
+    if(detalle.duracionMin > 720){ mostrarError('El tiempo de ejecución es mayor a 12 horas (' + detalle.duracionMin + ' min). Recuerda: se escribe en MINUTOS. Revísalo.'); return; }
+  }
+
+  if(rolEquipo==='responsable' && tipo!=='novedad'){
+    if(equipoElegido.size === 0){ mostrarError('Marca quiénes te ayudaron en este trabajo (o elige "Trabajé solo").'); return; }
+    detalle.rolEquipo = 'responsable'; detalle.equipo = Array.from(equipoElegido);
+  }
+  if(tareaEnCurso) detalle.tareaId = tareaEnCurso;
+
+  // Hora real en que terminó el trabajo (la escribe el técnico). Obligatoria y no puede ser futura.
+  const horaRes = resolverHoraTrabajo(document.getElementById('horaTrabajo').value);
+  if(horaRes.error){ mostrarError(horaRes.error); return; }
+
+  // NO se bloquea: si el reporte es tardío o con horas incoherentes, se guarda igual, se marca para el jefe y se le avisa al técnico.
+  const bloqueo = controlOportunidad(horaRes.iso, detalle.duracionMin || 0, tipo);
+  if(bloqueo && MODO_BLOQUEO){ mostrarError('REPORTE NO GUARDADO — fuera de tiempo.\n' + bloqueo); return; }
+  const avisoEquipo = (rolEquipo==='responsable' && tipo!=='novedad') ? '\n\n👥 Eres el RESPONSABLE: la parada quedó contada solo en tu reporte. Tus compañeros (' + Array.from(equipoElegido).join(', ') + ') deben reportar cada uno su tiempo de apoyo.' :
+    (rolEquipo==='apoyo' && tipo!=='novedad') ? '\n\n👥 Registraste tu tiempo de APOYO. La parada la reporta el responsable, así no se duplica.' : '';
+  const avisoTardio = bloqueo ? '\n\n⚠ REPORTE TARDÍO O CON HORAS DUDOSAS: quedó guardado, pero queda MARCADO en el control del jefe de mantenimiento.\n' + bloqueo : '';
+
+  { const similar = (tipoGuardar !== 'novedad') ? buscarReporteSimilar(maquina, tipoGuardar, (detalle.problema || detalle.trabajo || detalle.novedad || ''), horaRes.iso) : null;
+    if(similar && !(await confirmarRepetido(similar))){ guardandoReporte = false; return; } }
+
+  const reporte = { id: 'r_'+Date.now(), tecnico: getNombreTecnico(), turno: getTurno(), area, familia, maquina, tipo: tipoGuardar, detalle, horaTrabajo: horaRes.iso, fecha: new Date().toISOString() };
+
+  const fotosDelReporte = [fotosAdjuntas.foto1, fotosAdjuntas.foto2].filter(Boolean);
+  if(fotosDelReporte.length) reporte.fotos = fotosDelReporte;
+
+  // Revisión final: nada incompleto se guarda ni se envía a la hoja.
+  const faltante = validarReporte(reporte);
+  if(faltante){
+    mostrarError('No se puede guardar: ' + faltante + '. Si falta tu nombre o turno, toca "(cambiar)" arriba para configurarlos.');
+    return;
+  }
+
+  try{
+    const key = 'reporte:'+reporte.id;
+    const sinFotos = Object.assign({}, reporte); delete sinFotos.fotos; if(fotosDelReporte.length) sinFotos.nFotos = fotosDelReporte.length;
+    const res = await storageSet(key, JSON.stringify(sinFotos));
+    if(!res) throw new Error('sin resultado');
+    registrarEnTurno(reporte);
+    await encolarYEnviar(reporte);
+    reportesSesion.push(reporte);
+    // Resultado honesto: verde solo si el sistema de verdad lo recibió. Siempre dice cuánto suma la jornada.
+    const sigueSinEnviar = getCola().some(r => r.id === reporte.id);
+    const rj = resumenJornada();
+    const resumenTxt = '\nEste reporte: ' + (reporte.tipo === 'novedad' ? 'novedad (sin tiempo)' : fmtMin(minutosDeReporte(reporte))) +
+      '\nTotal de tu turno hasta ahora: ' + fmtMin(rj.min) + ' (' + rj.pct + '% de las ' + rj.horasTurno + ' h)' + (reporte.fotoOmitida ? '\n⚠ La foto NO se pudo guardar (poca memoria en el celular). El reporte sí quedó.' : (fotosDelReporte.length ? '\n📷 ' + fotosDelReporte.length + ' foto(s) adjunta(s).' : '')) + avisoEquipo + avisoTardio;
+    if(!getSheetsUrl()){
+      mostrarResultado(false, 'NO ENVIADO', 'El reporte quedó guardado en este celular, pero NO llegó al planificador porque falta conectar la hoja.\nPide la URL a tu jefe y toca "(configurar)" arriba.' + resumenTxt);
+    } else if(sigueSinEnviar){
+      mostrarResultado(false, 'NO ENVIADO', 'El reporte quedó guardado en este celular, pero aún NO llegó al planificador (sin señal o sin respuesta).\nSe enviará solo cuando haya señal; también puedes tocar "Enviar ahora".' + resumenTxt, {reintentar:true});
+    } else {
+      if(fallaFotoReciente){
+        mostrarResultado(false, 'REPORTE ENVIADO, PERO LA FOTO NO SE GUARDÓ', 'El reporte sí llegó al sistema, pero la foto no. ' + fallaFotoReciente + '\nAvisa a tu jefe de mantenimiento.' + resumenTxt);
+        fallaFotoReciente = '';
+      } else mostrarResultado(true, '¡ENVIADO!', 'Reporte recibido por el sistema a las ' + horaCorta(localStorage.getItem('ultimoEnvioOk')) + '.' + resumenTxt);
+    }
+    actualizarEstadoEnvio();
+    enviarLatido();
+    tareaEnCurso = null;
+    reiniciarFormulario();
+    refrescarTurnoUI();
+  }catch(err){
+    mostrarError('No se pudo guardar. Revisa tu conexión e intenta de nuevo.');
+  }
+});
+
+function reiniciarFormulario(){
+  try{ borrarBorrador(); }catch(e){}
+  areaSel.value = '';
+  poblarFamilias();
+
+  document.querySelectorAll('#tipoSeg button').forEach(b=>b.classList.remove('on'));
+  document.querySelector('#tipoSeg button[data-v="correctivo"]').classList.add('on');
+  tipo = 'correctivo';
+  document.getElementById('bloqueCorrectivo').style.display = 'block';
+  document.getElementById('bloquePreventivo').style.display = 'none';
+  document.getElementById('bloqueNovedad').style.display = 'none';
+  rolEquipo = 'solo'; equipoElegido.clear();
+  if(typeof poblarEquipo === 'function'){ poblarEquipo(); aplicarVisibilidadTipo(); }
+
+  document.querySelectorAll('.seg.small button').forEach(b=>b.classList.remove('on'));
+  document.querySelector('#fallaSeg button[data-v="electrica"]').classList.add('on');
+  falla = 'electrica';
+  document.querySelector('#origenSeg button[data-v="operacion"]').classList.add('on');
+  origen = 'operacion';
+  document.querySelectorAll('#rolSeg button').forEach(b=>b.classList.toggle('on', b.dataset.v==='solo'));
+
+  ['problema','causa','solucion','trabajoRealizado','descripcionNovedad','horaTrabajo'].forEach(id=>{ document.getElementById(id).value=''; });
+  document.querySelectorAll('#prioridadSeg button').forEach(b=>b.classList.remove('on'));
+  document.querySelector('#prioridadSeg button[data-v="baja"]').classList.add('on');
+  prioridad = 'baja';
+  document.querySelectorAll('.timepicker, .durpicker').forEach(root=>{ if(root.tpReset) root.tpReset(); });
+
+  document.getElementById('fallasComunesBox').style.display = 'none';
+  limpiarFotos();
+  document.getElementById('errMsg').style.display = 'none';
+}
+
+
+// ---- Ventana grande de resultado: verde = enviado, rojo = error / incompleto / sin enviar ----
+let resTimer = null;
+function mostrarResultado(ok, titulo, texto, opts){
+  opts = opts || {};
+  clearTimeout(resTimer);
+  document.getElementById('resCaja').className = 'res-caja ' + (ok ? 'ok' : 'mal');
+  document.getElementById('resIcono').textContent = ok ? '✔' : '✖';
+  document.getElementById('resTitulo').textContent = titulo;
+  document.getElementById('resTexto').textContent = texto || '';
+  const cont = document.getElementById('resBtns'); cont.innerHTML = '';
+  const cerrar = ()=>{ clearTimeout(resTimer); document.getElementById('resFondo').classList.remove('show'); };
+  if(opts.reintentar){
+    const b = document.createElement('button'); b.textContent = 'Enviar ahora';
+    b.onclick = async ()=>{ b.disabled = true; b.textContent = 'Enviando…'; await intentarVaciarCola(); cerrar(); resultadoDeCola(); };
+    cont.appendChild(b);
+  }
+  const a = document.createElement('button'); a.textContent = 'Entendido'; if(opts.reintentar) a.className = 'sec'; a.onclick = cerrar; cont.appendChild(a);
+  document.getElementById('resFondo').classList.add('show');
+  if(ok) resTimer = setTimeout(cerrar, 6000);   // el verde se cierra solo; el rojo espera a que el técnico lo lea
+}
+function mostrarError(msg){
+  const e = document.getElementById('errMsg'); if(e){ e.textContent = msg; e.style.display = 'block'; }
+  mostrarResultado(false, 'NO SE GUARDÓ', msg);
+}
+// Resultado tras un reintento manual
+function resultadoDeCola(){
+  const n = getCola().length;
+  if(!getSheetsUrl()) mostrarResultado(false, 'NO ENVIADO', 'Este celular no tiene conectada la hoja. Pide la URL a tu jefe y toca "(configurar)" arriba.');
+  else if(n>0) mostrarResultado(false, 'SIGUE SIN ENVIAR', n + ' reporte' + (n>1?'s':'') + ' guardado' + (n>1?'s':'') + ' en el celular. Aún no hay señal o el sistema no responde. Vuelve a intentar con señal.', {reintentar:true});
+  else if(fallaFotoReciente){ mostrarResultado(false, 'ENVIADO, PERO LA FOTO NO SE GUARDÓ', 'El reporte llegó, pero la foto no. ' + fallaFotoReciente + '\nAvisa a tu jefe de mantenimiento.'); fallaFotoReciente = ''; }
+  else mostrarResultado(true, '¡ENVIADO!', 'Todos los reportes llegaron al sistema a las ' + horaCorta(localStorage.getItem('ultimoEnvioOk')) + '.');
+}
+
+function showToast(msg, ms){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(()=>t.classList.remove('show'), ms || 1800);
+}
+
+// Convierte "HH:MM" (hora que escribió el técnico) en una fecha real.
+// Si la hora escrita es mayor que la actual, se asume que fue ayer (turnos que cruzan la medianoche).
+function resolverHoraTrabajo(valor){
+  const m = /^(\d{2}):(\d{2})$/.exec(valor || '');
+  if(!m) return { error: 'Escribe la hora en que terminaste el trabajo (o toca "Ahora").' };
+  const ahora = new Date();
+  const d = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate(), parseInt(m[1],10), parseInt(m[2],10), 0, 0);
+  if(d.getTime() > ahora.getTime() + 60000) d.setDate(d.getDate() - 1);
+  if((ahora.getTime() - d.getTime()) / 3600000 > 16){
+    return { error: 'La hora que escribiste no es válida: no puede ser futura ni de hace más de 16 horas.' };
+  }
+  return { iso: d.toISOString() };
+}
+// ---- Control de oportunidad: obliga a reportar a tiempo (no se puede cargar el trabajo del día al final ni en la casa) ----
+const MODO_BLOQUEO = false;     // false = solo avisa y marca el reporte tardío (así quedó definido); true = lo bloquearía
+const MAX_RETRASO_MIN = 30;      // máximo entre terminar el trabajo y guardar el reporte
+const TOLERANCIA_TURNO_MIN = 120; // margen después del fin del turno (horas extra) para poder reportar
+const TOLERANCIA_SOLAPE_MIN = 10;
+const VENTANA_TURNO = {'Turno 1':[6,18], 'Turno 2':[18,30], 'Turno 3':[8,18]};
+function hm(d){ return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); }
+// Devuelve null si está bien, o el texto del motivo del bloqueo.
+function controlOportunidad(horaIso, duracionMin, tipoRep){
+  const ahora = new Date(), fin = new Date(horaIso);
+  const retraso = Math.round((ahora - fin) / 60000);
+  if(retraso > MAX_RETRASO_MIN){
+    return 'Terminaste a las ' + hm(fin) + ' y son las ' + hm(ahora) + ' (' + fmtMin(retraso) + ' después). El máximo es ' + MAX_RETRASO_MIN + ' min. El reporte se hace apenas termina el trabajo, no al final del día ni en la casa. Avisa a tu jefe de mantenimiento.';
+  }
+  const t = getTurnoActivo();
+  const inicioTrab = new Date(fin.getTime() - (tipoRep === 'novedad' ? 0 : (duracionMin || 0)) * 60000);
+  if(t){
+    // El trabajo no puede haber empezado antes de que iniciaras el turno en la app.
+    if(inicioTrab.getTime() < new Date(t.inicio).getTime() - 5*60000){
+      return 'Por la duración que pusiste (' + fmtMin(duracionMin) + '), el trabajo habría empezado a las ' + hm(inicioTrab) + ', antes de que iniciaras tu turno en la app (' + hm(new Date(t.inicio)) + '). Revisa la hora de término y el tiempo.';
+    }
+    // No puede cruzarse con trabajos ya reportados en este turno.
+    const choque = (t.items || []).filter(i=>i.tipo !== 'novedad' && i.min > 0 && i.horaTrabajo).find(i=>{
+      const f2 = new Date(i.horaTrabajo).getTime(), s2 = f2 - i.min*60000;
+      const sol = Math.min(fin.getTime(), f2) - Math.max(inicioTrab.getTime(), s2);
+      return tipoRep !== 'novedad' && sol/60000 > TOLERANCIA_SOLAPE_MIN;
+    });
+    if(choque){
+      return 'Este trabajo (' + hm(inicioTrab) + '–' + hm(fin) + ') se cruza con el que ya reportaste de ' + (choque.maquina || 'otra máquina') + ' (' + hm(new Date(new Date(choque.horaTrabajo).getTime() - choque.min*60000)) + '–' + hm(new Date(choque.horaTrabajo)) + '). Un técnico no puede hacer dos trabajos a la vez: corrige las horas o el tiempo.';
+    }
+    // Debe caer dentro del horario del turno (más un margen de horas extra).
+    const v = VENTANA_TURNO[t.turno];
+    if(v){
+      const base = new Date(new Date(t.inicio).getFullYear(), new Date(t.inicio).getMonth(), new Date(t.inicio).getDate());
+      let ini = new Date(base.getTime() + v[0]*3600000), fn = new Date(base.getTime() + v[1]*3600000);
+      // Si inició el turno de madrugada en un turno que empezó el día anterior (noche), ajusta la base.
+      if(v[1] > 24 && new Date(t.inicio).getHours() < v[1]-24) { ini = new Date(ini.getTime() - 86400000); fn = new Date(fn.getTime() - 86400000); }
+      if(fin.getTime() > fn.getTime() + TOLERANCIA_TURNO_MIN*60000 || inicioTrab.getTime() < ini.getTime() - 60*60000){
+        return 'El trabajo cae fuera del horario de tu ' + t.turno + ' (' + hm(ini) + '–' + hm(fn) + '). No se puede reportar fuera de turno desde la casa. Si hiciste horas extra autorizadas, avisa a tu jefe de mantenimiento.';
+      }
+    }
+  }
+  return null;
+}
+document.getElementById('btnHoraAhora').addEventListener('click', ()=>{
+  const n = new Date();
+  document.getElementById('horaTrabajo').value = String(n.getHours()).padStart(2,'0') + ':' + String(n.getMinutes()).padStart(2,'0');
+});
+
+// ---- Borrador automático: si el iPhone (Safari) recarga la página al abrir la cámara o al cambiar de app, el reporte a medias NO se pierde ----
+const CLAVE_BORRADOR = 'borradorReporte';
+let borradorUltimo = '';
+let restaurandoBorrador = false;
+function borrarBorrador(){ try{ localStorage.removeItem(CLAVE_BORRADOR); }catch(e){} borradorUltimo = ''; }
+function capturarBorrador(){
+  const v = id => { const el = document.getElementById(id); return el ? el.value : ''; };
+  const d = {
+    nombre: getNombreTecnico(), t: Date.now(), tareaEnCurso: tareaEnCurso,
+    area: v('area'), familia: v('familia'), maquina: v('maquina'), maquinaBusqueda: v('maquinaBusqueda'), maquinaManual: v('maquinaManual'),
+    tipo: tipo, rolEquipo: rolEquipo, falla: falla, origen: origen, prioridad: prioridad,
+    equipo: Array.from(equipoElegido), responsable: v('selResponsable'),
+    problema: v('problema'), causa: v('causa'), solucion: v('solucion'), trabajoRealizado: v('trabajoRealizado'), descripcionNovedad: v('descripcionNovedad'),
+    horaTrabajo: v('horaTrabajo'),
+    tiempoParada: v('tiempoParada'), tiempoReparacion: v('tiempoReparacion'), tiempoEjecucionCorrectivo: v('tiempoEjecucionCorrectivo'), tiempoEjecucion: v('tiempoEjecucion'),
+    foto1: fotosAdjuntas.foto1, foto2: fotosAdjuntas.foto2
+  };
+  const vacio = !d.area && !d.problema && !d.causa && !d.solucion && !d.trabajoRealizado && !d.descripcionNovedad && !d.foto1 && !d.foto2 && !d.maquinaManual;
+  return vacio ? null : d;
+}
+function guardarBorrador(){
+  if(restaurandoBorrador) return;
+  try{
+    if(!getNombreTecnico() || !sesionVigente()) return;
+    const d = capturarBorrador();
+    if(!d){ if(borradorUltimo){ borrarBorrador(); } return; }
+    const clave = JSON.stringify(Object.assign({}, d, {t: 0}));
+    if(clave === borradorUltimo) return;
+    try{ localStorage.setItem(CLAVE_BORRADOR, JSON.stringify(d)); }
+    catch(e){ d.foto1 = null; d.foto2 = null; try{ localStorage.setItem(CLAVE_BORRADOR, JSON.stringify(d)); }catch(e2){ return; } }   // sin espacio: se guarda sin fotos
+    borradorUltimo = clave;
+  }catch(e){}
+}
+function restaurarBorrador(){
+  let d = null;
+  try{ d = JSON.parse(localStorage.getItem(CLAVE_BORRADOR) || 'null'); }catch(e){}
+  if(!d) return;
+  if(!getNombreTecnico() || d.nombre !== getNombreTecnico() || Date.now() - d.t > 12*3600*1000){ borrarBorrador(); return; }
+  restaurandoBorrador = true;
+  try{
+    const set = (id, val) => { const el = document.getElementById(id); if(el && val != null) el.value = val; };
+    tareaEnCurso = d.tareaEnCurso || null;
+    if(d.area){
+      areaSel.value = d.area; poblarFamilias();
+      if(d.familia){ familiaSel.value = d.familia; poblarMaquinas(); }
+      if(d.maquinaManual){ maquinaManual.value = d.maquinaManual; }
+      if(d.maquina){ maquinaSel.value = d.maquina; maquinaBusqueda.value = d.maquinaBusqueda || d.maquina; }
+      try{ actualizarFallasComunes(); }catch(e){}
+    }
+    const clic = (sel) => { const b = document.querySelector(sel); if(b) b.click(); };
+    if(d.tipo) clic('#tipoSeg button[data-v="' + d.tipo + '"]');
+    if(d.rolEquipo) clic('#rolSeg button[data-v="' + d.rolEquipo + '"]');
+    (d.equipo || []).forEach(n => equipoElegido.add(n));
+    poblarEquipo();
+    if(d.responsable) set('selResponsable', d.responsable);
+    if(d.falla) clic('#fallaSeg button[data-v="' + d.falla + '"]');
+    if(d.origen) clic('#origenSeg button[data-v="' + d.origen + '"]');
+    if(d.prioridad) clic('#prioridadSeg button[data-v="' + d.prioridad + '"]');
+    ['problema','causa','solucion','trabajoRealizado','descripcionNovedad','horaTrabajo'].forEach(id => set(id, d[id]));
+    ['tiempoParada','tiempoReparacion','tiempoEjecucionCorrectivo','tiempoEjecucion'].forEach(id => {
+      if(!d[id]) return;
+      const root = document.querySelector('.durpicker[data-input="' + id + '"]'); if(!root) return;
+      const dv = root.querySelector('.dv'); dv.value = d[id]; dv.dispatchEvent(new Event('input'));
+    });
+    ['foto1','foto2'].forEach((id, i) => {
+      if(!d[id]) return;
+      fotosAdjuntas[id] = d[id];
+      const box = document.getElementById('pbox' + (i+1));
+      box.innerHTML = '<img src="' + d[id] + '"><input type="file" accept="image/*" capture="environment" id="' + id + '">';
+      wireFotoInput(id, 'pbox' + (i+1));
+    });
+    aplicarVisibilidadTipo();
+    const avisoEl = document.getElementById('errMsg');
+    if(avisoEl){ avisoEl.textContent = 'Recuperamos tu reporte que estaba a medias. Revísalo y toca "Guardar reporte".'; avisoEl.style.display = 'block'; setTimeout(()=>{ avisoEl.style.display = 'none'; }, 9000); }
+  }catch(e){}
+  restaurandoBorrador = false;
+  borradorUltimo = JSON.stringify(Object.assign({}, capturarBorrador() || {}, {t: 0}));
+}
+setInterval(guardarBorrador, 1500);
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'hidden') guardarBorrador(); });
+window.addEventListener('pagehide', guardarBorrador);
+setTimeout(()=>{ try{ if(sesionVigente() && !document.getElementById('area').value) restaurarBorrador(); }catch(e){} }, 700);
+</script>
+<!-- ===== MIS REPORTES: revisar y corregir (hasta 1 h después del fin del turno) ===== -->
+<style>
+  #mrFondo{position:fixed; inset:0; background:rgba(0,0,0,.55); display:none; align-items:flex-start; justify-content:center; z-index:9998; padding:14px; overflow-y:auto;}
+  #mrFondo.show{display:flex;}
+  #mrCaja{background:#fff; color:#1F2A24; width:100%; max-width:460px; border-radius:16px; padding:18px 16px; margin:auto 0; box-shadow:0 12px 40px rgba(0,0,0,.4);}
+  #mrCaja h2{margin:0 0 4px; font-size:19px; color:#1F7A4D;}
+  #mrCaja .mr-sub{font-size:12px; color:#5C6671; margin-bottom:12px;}
+  .mr-item{border:1px solid #D7DDD9; border-radius:10px; padding:10px 12px; margin-bottom:8px; background:#FAFBFA;}
+  .mr-item b{font-size:13.5px;}
+  .mr-item small{display:block; color:#5C6671; font-size:12px; margin-top:2px;}
+  .mr-tag{display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:20px; color:#fff; margin-right:6px;}
+  .mr-btn{border:none; border-radius:8px; padding:9px 14px; font-size:13.5px; font-weight:700; cursor:pointer;}
+  .mr-prim{background:#1F7A4D; color:#fff;} .mr-sec{background:#EEF1EF; color:#1F2A24;}
+  #mrCaja label{display:block; font-size:12.5px; font-weight:700; margin:10px 0 3px; color:#3E464F;}
+  #mrCaja input,#mrCaja select,#mrCaja textarea{width:100%; box-sizing:border-box; padding:9px; border:1px solid #C5CCC8; border-radius:8px; font-size:14px; background:#fff; color:#1F2A24; font-family:inherit;}
+  #mrCaja textarea{min-height:60px;}
+  .mr-fila{display:flex; gap:8px;} .mr-fila>div{flex:1;}
+  #mrErr{display:none; background:#FDECEC; color:#C62828; border-radius:8px; padding:9px; font-size:13px; margin-top:10px; white-space:pre-line;}
+</style>
+<div id="mrFondo"><div id="mrCaja" role="dialog"></div></div>
+<script>
+(function(){
+  const TIPO_COLOR = {correctivo:'#C8102E', preventivo:'#5E9431', inspeccion:'#1F5F99', otro:'#5C6671', novedad:'#B07A00'};
+  const TIPO_NOM = {correctivo:'Correctivo', preventivo:'Preventivo', inspeccion:'Inspección de rutina', otro:'Otro', novedad:'Novedad'};
+  const E = s => String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const caja = document.getElementById('mrCaja'), fondo = document.getElementById('mrFondo');
+  let lista = [];
+  function hh(iso){ if(!iso) return '--:--'; const d = new Date(iso); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+  function minTxt(m){ m = Math.round(m||0); const h = Math.floor(m/60), r = m%60; return h ? h+' h'+(r?' '+r+' min':'') : r+' min'; }
+  function cerrar(){ fondo.classList.remove('show'); }
+  function descDe(r){ const d = r.detalle||{}; return d.problema || d.trabajo || d.novedad || ''; }
+
+  // Botón de acceso (debajo del botón de programación)
+  const ref = document.getElementById('btnVerProgramacion');
+  if(ref){
+    const b = document.createElement('button');
+    b.type = 'button'; b.id = 'btnMisReportes';
+    b.style.cssText = ref.style.cssText + 'margin-top:8px;';
+    b.textContent = '✏️ Mis reportes: revisar y corregir';
+    ref.insertAdjacentElement('afterend', b);
+    b.addEventListener('click', abrirLista);
+  }
+
+  async function abrirLista(){
+    if(!getNombreTecnico()){ alert('Primero configura tu nombre.'); return; }
+    if(!getSheetsUrl()){ alert('Falta conectar la hoja. Pide la URL a tu jefe.'); return; }
+    if(typeof exigirSesion === 'function' && !exigirSesion()) return;
+    caja.innerHTML = '<h2>Mis reportes</h2><div class="mr-sub">Cargando…</div>';
+    fondo.classList.add('show');
+    try{
+      const url = getSheetsUrl().trim(); const sep = url.indexOf('?') >= 0 ? '&' : '?';
+      const resp = await fetch(url + sep + 'tipo=mis_reportes&tecnico=' + encodeURIComponent(getNombreTecnico()) + '&_=' + Date.now(), {cache:'no-store'});
+      const j = await resp.json();
+      if(!j || j.ok !== true || !Array.isArray(j.reportes)) throw new Error('version');
+      lista = j.reportes; pintarLista();
+    }catch(err){
+      caja.innerHTML = '<h2>Mis reportes</h2><div class="mr-sub">No se pudo cargar. Revisa tu señal. Si el problema sigue, avisa a tu jefe: puede faltar actualizar la hoja.</div><button class="mr-btn mr-sec" id="mrCerrar">Cerrar</button>';
+      document.getElementById('mrCerrar').onclick = cerrar;
+    }
+  }
+
+  function pintarLista(){
+    const cola = (function(){ try{ return JSON.parse(localStorage.getItem('colaReportes')||'[]'); }catch(e){ return []; } })();
+    const pend = cola.length ? '<div class="mr-item" style="background:#FFF4D6; border-color:#F2A900;"><b>⏳ ' + cola.length + ' reporte' + (cola.length>1?'s':'') + ' sin enviar</b><small>Se podrán corregir cuando lleguen al sistema (toca “Enviar ahora” en la pantalla principal).</small></div>' : '';
+    const ahora = Date.now();
+    const items = lista.map((r,i)=>{
+      const d = r.detalle||{}; const min = r.tipo==='novedad' ? '' : ' · ' + minTxt(d.duracionMin);
+      const edit = r.editable
+        ? '<button class="mr-btn mr-prim" data-i="'+i+'" style="margin-top:8px; padding:7px 12px;">✏️ Corregir</button><small style="display:inline; margin-left:8px;">hasta las '+hh(r.hasta)+'</small>'
+        : '<small style="margin-top:6px;">🔒 Ya no se puede corregir (venció a las '+hh(r.hasta)+'). Avisa al planificador.</small>';
+      return '<div class="mr-item"><span class="mr-tag" style="background:'+(TIPO_COLOR[r.tipo]||'#5C6671')+'">'+E(TIPO_NOM[r.tipo]||r.tipo)+'</span><b>'+E(r.maquina)+'</b>'
+        + '<small>'+E(r.area)+' · terminó '+hh(r.horaTrabajo||r.fecha)+min+'</small>'
+        + (descDe(r) ? '<small>'+E(descDe(r).slice(0,110))+'</small>' : '')
+        + (d.corregido ? '<small style="color:#B07A00;">✏ ya corregido '+(d.corregido.veces||1)+' vez/veces</small>' : '')
+        + edit + '</div>';
+    }).join('');
+    caja.innerHTML = '<h2>Mis reportes</h2><div class="mr-sub">Revisa lo que reportaste y corrige errores. Puedes corregir hasta <b>1 hora después de que termine tu turno</b>; después solo lo corrige el planificador.</div>'
+      + pend + (items || '<div class="mr-item">No tienes reportes en las últimas 48 horas.</div>')
+      + '<button class="mr-btn mr-sec" id="mrCerrar" style="width:100%; margin-top:6px;">Cerrar</button>';
+    document.getElementById('mrCerrar').onclick = cerrar;
+    caja.querySelectorAll('button[data-i]').forEach(b=> b.onclick = ()=>abrirEdicion(lista[+b.dataset.i]));
+  }
+
+  function opts(arr, sel){ return arr.map(v=>'<option'+(v===sel?' selected':'')+'>'+E(v)+'</option>').join(''); }
+  function abrirEdicion(r){
+    const d = r.detalle||{};
+    const manual = ()=> (typeof AREAS_MANUALES !== 'undefined') && AREAS_MANUALES.indexOf(r.area) !== -1;
+    const areas = Object.keys(datosPlanta).concat((typeof AREAS_MANUALES !== 'undefined') ? AREAS_MANUALES : []);
+    const hora = r.horaTrabajo ? hh(r.horaTrabajo) : hh(r.fecha);
+    caja.innerHTML = '<h2>Corregir reporte</h2><div class="mr-sub">Enviado a las '+hh(r.fecha)+' · '+E(r.turno)+'. Cambia lo que esté mal y guarda.</div>'
+      + '<label>Tipo de trabajo</label><select id="cTipo">'+Object.keys(TIPO_NOM).map(k=>'<option value="'+k+'"'+(k===r.tipo?' selected':'')+'>'+TIPO_NOM[k]+'</option>').join('')+'</select>'
+      + '<label>Área</label><select id="cArea">'+opts(areas, r.area)+'</select>'
+      + '<div id="cFamBox"><label>Familia de equipo</label><select id="cFam"></select></div>'
+      + '<label>Máquina / equipo</label><select id="cMaq"></select><input id="cMaqTxt" style="display:none; margin-top:6px;" placeholder="Escribe el nombre del equipo">'
+      + '<label>Hora en que terminaste</label><input type="time" id="cHora" value="'+hora+'">'
+      + '<div id="cCorr"><div class="mr-fila"><div><label>Tipo de falla</label><select id="cFalla">'+opts(['electrica','mecanica'], d.falla)+'</select></div><div><label>Origen</label><select id="cOrigen">'+opts(['operacion','mantenimiento','imprevisto'], d.origen)+'</select></div></div>'
+      +   '<label>Problema</label><textarea id="cProblema">'+E(d.problema)+'</textarea><label>Causa</label><input id="cCausa" value="'+E(d.causa)+'"><label>Solución aplicada</label><input id="cSol" value="'+E(d.solucion)+'">'
+      +   '<div class="mr-fila"><div><label>Parada (min)</label><input type="number" min="0" id="cPar" value="'+(d.tiempoParadaMin!=null?d.tiempoParadaMin:'')+'"></div><div><label>Reparación (min)</label><input type="number" min="0" id="cRep" value="'+(d.tiempoReparacionMin!=null?d.tiempoReparacionMin:'')+'"></div></div></div>'
+      + '<div id="cTrab"><label>Trabajo realizado</label><textarea id="cTrabajo">'+E(d.trabajo)+'</textarea></div>'
+      + '<div id="cDur"><label>Tiempo de ejecución real (min)</label><input type="number" min="0" id="cEj" value="'+(d.duracionMin!=null?d.duracionMin:'')+'"></div>'
+      + '<div id="cNov"><label>Novedad detectada</label><textarea id="cNovedad">'+E(d.novedad)+'</textarea><label>Prioridad</label><select id="cPri">'+opts(['baja','media','alta'], d.prioridad)+'</select></div>'
+      + '<div id="mrErr"></div>'
+      + '<div style="display:flex; gap:8px; margin-top:14px;"><button class="mr-btn mr-sec" id="cCancel" style="flex:1;">Cancelar</button><button class="mr-btn mr-prim" id="cGuardar" style="flex:2;">Guardar corrección</button></div>';
+    const $ = id => document.getElementById(id);
+    function fam(){
+      if(manual()){ $('cFamBox').style.display = 'none'; $('cMaq').style.display = 'none'; $('cMaqTxt').style.display = 'block'; if(!$('cMaqTxt').value) $('cMaqTxt').value = r.maquina; return; }
+      $('cFamBox').style.display = ''; $('cMaq').style.display = ''; $('cMaqTxt').style.display = 'none';
+      const f = datosPlanta[$('cArea').value] || {};
+      const fs = Object.keys(f);
+      $('cFam').innerHTML = fs.map(x=>'<option'+(x===r.familia?' selected':'')+'>'+E(x)+'</option>').join('');
+      maq();
+    }
+    function maq(){
+      const f = (datosPlanta[$('cArea').value]||{})[$('cFam').value] || [];
+      const ls = f.slice().sort((a,b)=>a.localeCompare(b,'es'));
+      if(ls.indexOf(r.maquina) === -1 && $('cArea').value === r.area) ls.unshift(r.maquina);
+      $('cMaq').innerHTML = ls.map(x=>'<option'+(x===r.maquina?' selected':'')+'>'+E(x)+'</option>').join('');
+    }
+    function vis(){
+      const t = $('cTipo').value;
+      $('cCorr').style.display = t==='correctivo' ? '' : 'none';
+      $('cTrab').style.display = (t==='preventivo'||t==='inspeccion'||t==='otro') ? '' : 'none';
+      $('cDur').style.display = t==='novedad' ? 'none' : '';
+      $('cNov').style.display = t==='novedad' ? '' : 'none';
+    }
+    $('cArea').onchange = ()=>{ r = Object.assign({}, r, {familia:'', maquina:''}); fam(); };
+    $('cFam').onchange = ()=>{ r = Object.assign({}, r, {maquina:''}); maq(); };
+    $('cTipo').onchange = vis;
+    $('cCancel').onclick = pintarLista;
+    $('cGuardar').onclick = guardar;
+    fam(); vis();
+
+    function err(m){ const e = $('mrErr'); e.textContent = m; e.style.display = 'block'; e.scrollIntoView({block:'nearest'}); }
+    async function guardar(){
+      const t = $('cTipo').value, num = id => parseInt($(id).value,10);
+      const maquina = manual() ? $('cMaqTxt').value.trim().toUpperCase() : $('cMaq').value;
+      const familia = manual() ? (r.familia || 'VARIOS') : $('cFam').value;
+      if(!maquina) return err('Elige o escribe la máquina.');
+      const det = {};
+      if(t==='correctivo'){
+        if(!$('cProblema').value.trim()) return err('Describe el problema.');
+        Object.assign(det, {falla:$('cFalla').value, origen:$('cOrigen').value, problema:$('cProblema').value.trim(), causa:$('cCausa').value.trim(), solucion:$('cSol').value.trim(), tiempoParadaMin:num('cPar')||0, tiempoReparacionMin:num('cRep')||0});
+      } else if(t==='novedad'){
+        if(!$('cNovedad').value.trim()) return err('Describe la novedad.');
+        Object.assign(det, {novedad:$('cNovedad').value.trim(), prioridad:$('cPri').value});
+      } else {
+        if(!$('cTrabajo').value.trim()) return err('Describe el trabajo realizado.');
+        det.trabajo = $('cTrabajo').value.trim();
+      }
+      if(t!=='novedad'){
+        const ej = num('cEj');
+        if(!(ej>0)) return err('El tiempo de ejecución debe ser mayor a 0 minutos.');
+        if(ej>720) return err('El tiempo es mayor a 12 horas. Recuerda: se escribe en MINUTOS.');
+        det.duracionMin = ej;
+      }
+      // hora de término: hoy, o ayer si la hora escrita es futura
+      const m = /^(\d{2}):(\d{2})$/.exec($('cHora').value || '');
+      if(!m) return err('Escribe la hora en que terminaste.');
+      const n = new Date(), hd = new Date(n.getFullYear(), n.getMonth(), n.getDate(), +m[1], +m[2], 0, 0);
+      if(hd.getTime() > n.getTime()+60000) hd.setDate(hd.getDate()-1);
+      const btn = $('cGuardar'); btn.disabled = true; btn.textContent = 'Guardando…';
+      try{
+        const cambios = {tipo:t, area:$('cArea').value, familia, maquina, detalle:det, horaTrabajo:hd.toISOString()};
+        const resp = await fetch(getSheetsUrl().trim(), {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({accion:'corregirReporteTecnico', id:r.id, tecnico:getNombreTecnico(), cambios})});
+        const j = await resp.json();
+        if(!j || !j.ok){ btn.disabled = false; btn.textContent = 'Guardar corrección'; return err((j && j.error) || 'La hoja no aceptó la corrección. Puede faltar actualizar el Apps Script.'); }
+        sincronizarTurno(r.id, t, cambios.area, maquina, det);
+        try{ if(typeof refrescarTurnoUI === 'function') refrescarTurnoUI(); }catch(e){}
+        await abrirLista();
+        const sub = caja.querySelector('.mr-sub'); if(sub) sub.insertAdjacentHTML('beforebegin', '<div class="mr-item" style="background:#E6F2DA; border-color:#5E9431;"><b>✔ Corrección guardada</b></div>');
+      }catch(e2){ btn.disabled = false; btn.textContent = 'Guardar corrección'; err('No se pudo enviar. Revisa tu señal e intenta de nuevo.'); }
+    }
+  }
+
+  // Mantiene al día el resumen local del turno (minutos, parada, tipo) tras corregir.
+  function sincronizarTurno(id, tipo, area, maquina, det){
+    try{
+      const t = JSON.parse(localStorage.getItem('turnoActivo')||'null'); if(!t || !t.items) return;
+      const it = t.items.find(x=>x.id===id); if(!it) return;
+      it.tipo = tipo; it.area = area; it.maquina = maquina;
+      it.min = tipo==='novedad' ? 0 : (det.duracionMin||0);
+      it.parada = tipo==='correctivo' ? (det.tiempoParadaMin||0) : 0;
+      it.desc = (det.problema || det.trabajo || det.novedad || '').slice(0,80);
+      localStorage.setItem('turnoActivo', JSON.stringify(t));
+    }catch(e){}
+  }
+})();
+</script>
+
+<!-- ===== RUTINAS: checklist de máquinas con tiempo propio y % de cumplimiento ===== -->
+<style>
+  #rtFondo{position:fixed; inset:0; background:rgba(0,0,0,.55); display:none; align-items:flex-start; justify-content:center; z-index:9998; padding:14px; overflow-y:auto;}
+  #rtFondo.show{display:flex;}
+  #rtCaja{background:#fff; color:#1F2A24; width:100%; max-width:460px; border-radius:16px; padding:18px 16px; margin:auto 0; box-shadow:0 12px 40px rgba(0,0,0,.4);}
+  #rtCaja h2{margin:0 0 4px; font-size:18px; color:#1F7A4D;}
+  .rt-sub{font-size:12px; color:#5C6671; margin-bottom:10px;}
+  .rt-barra{height:14px; background:#E3E8E5; border-radius:8px; overflow:hidden; margin:6px 0 4px;}
+  .rt-barra>div{height:100%; background:#5E9431; transition:width .2s;}
+  .rt-pct{font-size:13px; font-weight:700;}
+  .rt-it{border:1px solid #D7DDD9; border-radius:10px; padding:9px 11px; margin-bottom:7px; background:#FAFBFA;}
+  .rt-it.hecha{background:#E6F2DA; border-color:#9CC87A;}
+  .rt-it label{display:flex; gap:10px; align-items:flex-start; font-size:14px; font-weight:700; cursor:pointer;}
+  .rt-it input[type=checkbox]{width:22px; height:22px; margin-top:1px; flex:none;}
+  .rt-it small{display:block; font-weight:400; color:#5C6671; font-size:12px;}
+  .rt-min{display:none; margin-top:7px; align-items:center; gap:8px; font-size:12.5px;}
+  .rt-it.on .rt-min{display:flex;}
+  .rt-min input{width:90px; padding:8px; border:1px solid #C5CCC8; border-radius:8px; font-size:14px;}
+  #rtCaja .rt-hora{display:flex; gap:8px; align-items:center; margin:10px 0; font-size:13px; font-weight:700;}
+  #rtCaja .rt-hora input{padding:8px; border:1px solid #C5CCC8; border-radius:8px; font-size:14px;}
+  .rt-btn{border:none; border-radius:8px; padding:11px 14px; font-size:14px; font-weight:700; cursor:pointer;}
+  #rtErr{display:none; background:#FDECEC; color:#C62828; border-radius:8px; padding:9px; font-size:13px; margin-top:10px; white-space:pre-line;}
+</style>
+<div id="rtFondo"><div id="rtCaja" role="dialog"></div></div>
+<script>
+(function(){
+  const E = s => String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const N = s => String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').trim().toUpperCase().replace(/\s+/g,' ');
+  const fondo = document.getElementById('rtFondo'), caja = document.getElementById('rtCaja');
+  window.normRutina = N;
+  function cerrar(){ fondo.classList.remove('show'); }
+
+  // tarea = fila de programación (tipo "rutina"); items = filas del catálogo de esa rutina; hechas = Set de máquinas ya reportadas
+  window.abrirRutina = function(tarea, items, hechas, alTerminar){
+    const total = items.length;
+    const pend = items.filter(it=>!hechas.has(N(it.maquina)));
+    caja.innerHTML = '<h2>📋 ' + E(tarea.tarea) + '</h2><div class="rt-sub">Marca cada máquina que terminaste y escribe SU tiempo en minutos. Puedes guardar avance y seguir después: lo no marcado queda pendiente.</div>'
+      + '<div class="rt-pct" id="rtPct"></div><div class="rt-barra"><div id="rtBar"></div></div>'
+      + items.map((it,i)=>{
+          const ya = hechas.has(N(it.maquina));
+          return '<div class="rt-it'+(ya?' hecha':'')+'" id="rtIt'+i+'"><label><input type="checkbox" data-i="'+i+'"'+(ya?' checked disabled':'')+'><span>'+E(it.maquina)+(ya?' ✓ ya reportada':'')
+            +'<small>'+E(it.area)+(it.familia?' · '+E(it.familia):'')+(it.actividad?' · '+E(it.actividad):'')+'</small></span></label>'
+            +(ya?'':'<div class="rt-min">Tiempo propio: <input type="number" min="1" max="720" inputmode="numeric" id="rtMin'+i+'" placeholder="min"> min</div>')+'</div>';
+        }).join('')
+      + (pend.length ? '<div class="rt-hora">Hora en que terminaste: <input type="time" id="rtHora"></div>' : '<div class="rt-sub" style="color:#1F7A4D; font-weight:700;">✔ Rutina completa: todas las máquinas ya están reportadas.</div>')
+      + '<div id="rtErr"></div>'
+      + '<div style="display:flex; gap:8px; margin-top:12px;"><button class="rt-btn" id="rtCancel" style="flex:1; background:#EEF1EF;">Cerrar</button>'
+      + (pend.length ? '<button class="rt-btn" id="rtGuardar" style="flex:2; background:#1F7A4D; color:#fff;">Guardar avance</button>' : '') + '</div>';
+    fondo.classList.add('show');
+    const $ = id => document.getElementById(id);
+    const n0 = hechas.size ? items.filter(it=>hechas.has(N(it.maquina))).length : 0;
+    function marcadas(){ return Array.from(caja.querySelectorAll('input[type=checkbox][data-i]:not([disabled]):checked')).map(c=>+c.dataset.i); }
+    function pinta(){
+      const m = marcadas().length, pct = Math.round((n0+m)/total*100);
+      $('rtPct').textContent = 'Cumplimiento de la rutina: ' + pct + '% (' + (n0+m) + ' de ' + total + ' máquinas)';
+      $('rtBar').style.width = pct + '%';
+      const b = $('rtGuardar'); if(b) b.textContent = m ? 'Guardar avance (' + m + ' máquina' + (m>1?'s':'') + ')' : 'Guardar avance';
+    }
+    caja.querySelectorAll('input[type=checkbox][data-i]:not([disabled])').forEach(c=> c.onchange = ()=>{ $('rtIt'+c.dataset.i).classList.toggle('on', c.checked); pinta(); });
+    pinta();
+    if($('rtHora')){ const n = new Date(); $('rtHora').value = String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0'); }
+    $('rtCancel').onclick = cerrar;
+    function err(m){ const e = $('rtErr'); e.textContent = m; e.style.display = 'block'; e.scrollIntoView({block:'nearest'}); }
+    if($('rtGuardar')) $('rtGuardar').onclick = async function(){
+      $('rtErr').style.display = 'none';
+      if(!getTurnoActivo()){ err('Primero inicia tu turno: cierra esta ventana y toca "Iniciar turno".'); return; }
+      const sel = marcadas();
+      if(!sel.length){ err('Marca al menos una máquina para guardar.'); return; }
+      const trabajos = [];
+      for(const i of sel){
+        const min = parseInt($('rtMin'+i).value,10);
+        if(!(min>0)){ err('Escribe el tiempo de "' + items[i].maquina + '" (mayor a 0 minutos).'); return; }
+        if(min>720){ err('El tiempo de "' + items[i].maquina + '" es mayor a 12 horas. Se escribe en MINUTOS.'); return; }
+        trabajos.push({ it: items[i], min });
+      }
+      const hr = resolverHoraTrabajo($('rtHora').value);
+      if(hr.error){ err(hr.error); return; }
+      const totalMin = trabajos.reduce((a,x)=>a+x.min,0);
+      // Control de oportunidad sobre el bloque completo (igual que un reporte normal)
+      const aviso = controlOportunidad(hr.iso, totalMin, 'preventivo');
+      const bloquea = (typeof MODO_BLOQUEO === 'undefined') || MODO_BLOQUEO;
+      if(aviso && bloquea){ err('NO SE GUARDÓ — fuera de tiempo.\n' + aviso); return; }
+      const btn = $('rtGuardar'); btn.disabled = true; btn.textContent = 'Guardando…';
+      // Las máquinas se acomodan una tras otra, terminando a la hora indicada (sin cruces).
+      let fin = new Date(hr.iso).getTime();
+      const base = Date.now(), ids = [];
+      try{
+        for(let k = trabajos.length-1; k >= 0; k--){
+          const {it, min} = trabajos[k];
+          const d = { trabajo: 'RUTINA ' + tarea.tarea + (it.actividad ? ': ' + it.actividad : ''), duracionMin: min, tareaId: tarea.id, rutina: { nombre: tarea.tarea, total } };
+          const rep = { id: 'r_' + (base + k), tecnico: getNombreTecnico(), turno: getTurno(), area: it.area || tarea.area, familia: it.familia || tarea.familia || 'VARIOS', maquina: it.maquina, tipo: 'preventivo', detalle: d, horaTrabajo: new Date(fin).toISOString(), fecha: new Date().toISOString() };
+          const falta = validarReporte(rep);
+          if(falta){ throw new Error(falta + ' (' + it.maquina + ')'); }
+          const ok = await storageSet('reporte:' + rep.id, JSON.stringify(rep));
+          if(!ok) throw new Error('sin memoria');
+          registrarEnTurno(rep);
+          await encolarYEnviar(rep);
+          ids.push(rep.id);
+          fin -= min*60000;
+        }
+      }catch(e){ btn.disabled = false; pinta(); err('No se pudo guardar todo: ' + (e.message||e) + '. Lo guardado se conserva; revisa y vuelve a abrir la rutina.'); return; }
+      const cola = new Set(getCola().map(r=>r.id)); const sinEnviar = ids.filter(id=>cola.has(id)).length;
+      cerrar();
+      const pct = Math.round((n0+sel.length)/total*100);
+      const txt = 'Rutina "' + tarea.tarea + '": ' + (n0+sel.length) + ' de ' + total + ' máquinas (' + pct + '%).\nSe guardaron ' + sel.length + ' reporte(s) preventivo(s), uno por máquina, con ' + minutosTxt(totalMin) + ' en total.' + (pct<100 ? '\nQuedan ' + (total-n0-sel.length) + ' máquina(s) pendientes.' : '\n✔ Rutina completa.') + (aviso ? '\n\n⚠ Marcado como tardío o con horas dudosas para el jefe de mantenimiento.\n' + aviso : '');
+      if(sinEnviar) mostrarResultado(false, 'GUARDADO, SIN ENVIAR', txt + '\n⏳ ' + sinEnviar + ' reporte(s) se enviarán solos cuando haya señal.', {reintentar:true});
+      else mostrarResultado(true, '¡ENVIADO!', txt);
+      try{ actualizarEstadoEnvio(); enviarLatido(); refrescarTurnoUI(); }catch(e){}
+      if(alTerminar) alTerminar();
+    };
+  };
+  function minutosTxt(m){ const h = Math.floor(m/60), r = m%60; return h ? h+' h'+(r?' '+r+' min':'') : r+' min'; }
+})();
+</script>
+
+</body>
+</html>
