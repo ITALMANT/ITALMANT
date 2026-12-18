@@ -1223,7 +1223,7 @@ document.querySelector('#tblAccesos tbody').addEventListener('click', async func
 });
 document.querySelector('.tabbtn[data-tab="accesos"]').addEventListener('click', cargarAccesos);
 
-const URL_HOJA_FIJA = '';   // Si quieres que la app ya traiga la hoja, pega aquí la URL que termina en /exec (entre las comillas)
+const URL_HOJA_FIJA = 'https://script.google.com/macros/s/AKfycbzGlyVbX5P7WufhWqsFRT_lSrme9SFebgxI5b9hYtjVACRKVc-hqbE1ELj1O2rmQS0kFg/exec';   // Si quieres que la app ya traiga la hoja, pega aquí la URL que termina en /exec (entre las comillas)
 function guardarSheetsUrl(url){
   try{ localStorage.setItem('sheetsUrl', url); }catch(e){}
   try{ sessionStorage.setItem('sheetsUrl', url); }catch(e){}
